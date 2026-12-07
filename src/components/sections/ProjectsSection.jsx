@@ -23,14 +23,14 @@ export default function ProjectsSection() {
       <div className="container">
         <div className="section-header">
           <span className="section-kicker">
-            <Layers size={13} /> Pavilion 04 • Skywheel Observatory
+            <Layers size={13} /> 01 // Tech Lab — Systems &amp; Case Studies
           </span>
           <h2 className="section-title">
-            Projects &amp; <em>Case Studies</em>
+            Selected <span>Engineering</span>
           </h2>
           <p className="section-lead">
-            Architectural deep-dives into full-stack systems, 3D WebGL applications, and media
-            tooling.
+            Architectural deep-dives into full-stack applications, interactive 3D WebGL systems,
+            and cloud-native media tooling.
           </p>
         </div>
 
@@ -64,15 +64,15 @@ export default function ProjectsSection() {
                   <img src={project.thumbnail_url} alt={project.title} loading="lazy" />
                 )}
                 <div className="project-thumb-overlay">
-                  <span className="tag-pill" style={{ background: 'rgba(7,9,19,0.82)' }}>
-                    {project.attraction_name || 'Featured Ride'}
+                  <span className="tag-pill" style={{ background: 'rgba(3,5,10,0.84)' }}>
+                    {project.attraction_name || 'Core System'}
                   </span>
                   <span
                     className="tag-pill"
                     style={{
-                      background: 'rgba(56,217,245,0.18)',
-                      borderColor: 'rgba(56,217,245,0.4)',
-                      color: '#38d9f5',
+                      background: 'rgba(37, 99, 235, 0.22)',
+                      borderColor: 'rgba(56, 189, 248, 0.4)',
+                      color: '#38bdf8',
                     }}
                   >
                     {project.category}
@@ -82,10 +82,10 @@ export default function ProjectsSection() {
 
               <div className="project-body">
                 <div>
-                  <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.22rem' }}>
+                  <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.2rem' }}>
                     {project.title}
                   </h3>
-                  <p style={{ margin: '0.35rem 0 0', color: 'var(--accent-gold)', fontSize: '0.88rem' }}>
+                  <p style={{ margin: '0.35rem 0 0', color: 'var(--accent-cyan-bright)', fontSize: '0.88rem' }}>
                     {project.tagline}
                   </p>
                 </div>
@@ -109,7 +109,7 @@ export default function ProjectsSection() {
                     style={{ padding: '0.55rem 1rem', fontSize: '0.84rem' }}
                     onClick={() => setActiveCaseStudy(project)}
                   >
-                    Read Case Study <ArrowUpRight size={15} />
+                    Case Study <ArrowUpRight size={15} />
                   </button>
 
                   {project.live_url && (
@@ -166,7 +166,7 @@ export default function ProjectsSection() {
                 >
                   {activeCaseStudy.title}
                 </h3>
-                <p style={{ margin: 0, color: 'var(--accent-gold)' }}>{activeCaseStudy.tagline}</p>
+                <p style={{ margin: 0, color: 'var(--accent-cyan-bright)' }}>{activeCaseStudy.tagline}</p>
               </div>
               <button
                 type="button"
@@ -201,7 +201,7 @@ export default function ProjectsSection() {
 
               {activeCaseStudy.problem_statement && (
                 <div>
-                  <h4 style={{ margin: '0 0 0.35rem', color: 'var(--accent-gold)' }}>
+                  <h4 style={{ margin: '0 0 0.35rem', color: 'var(--accent-cyan-bright)' }}>
                     Problem Statement
                   </h4>
                   <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
@@ -212,7 +212,7 @@ export default function ProjectsSection() {
 
               {activeCaseStudy.architecture_notes && (
                 <div>
-                  <h4 style={{ margin: '0 0 0.35rem', color: 'var(--accent-violet)' }}>
+                  <h4 style={{ margin: '0 0 0.35rem', color: 'var(--accent-blue-bright)' }}>
                     System Architecture
                   </h4>
                   <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
@@ -229,6 +229,22 @@ export default function ProjectsSection() {
                   <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
                     {activeCaseStudy.outcome_metrics}
                   </p>
+                </div>
+              )}
+
+              {Array.isArray(activeCaseStudy.gallery_urls) && activeCaseStudy.gallery_urls.length > 0 && (
+                <div>
+                  <h4 style={{ margin: '0 0 0.5rem' }}>Gallery</h4>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
+                    {activeCaseStudy.gallery_urls.map((url, gIdx) => (
+                      <img
+                        key={`${url}-${gIdx}`}
+                        src={url}
+                        alt={`${activeCaseStudy.title} gallery ${gIdx + 1}`}
+                        style={{ width: '100%', height: '130px', objectFit: 'cover', borderRadius: '10px' }}
+                      />
+                    ))}
+                  </div>
                 </div>
               )}
 

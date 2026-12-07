@@ -1,17 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, Lock, Compass } from 'lucide-react';
+import { Menu, X, Lock, FileText } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 
 const NAV_ITEMS = [
-  { id: 'park', label: 'Park Map' },
+  { id: 'nexus-hero', label: 'Core' },
   { id: 'about', label: 'About' },
-  { id: 'education', label: 'Journey' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'music', label: 'Creative' },
-  { id: 'certificates', label: 'Awards' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'tech-lab', label: 'Tech Lab' },
+  { id: 'creative', label: 'Creative' },
+  { id: 'achievements', label: 'Achievements' },
+  { id: 'connection', label: 'Connect' },
 ];
 
 export default function Navbar() {
@@ -34,15 +32,15 @@ export default function Navbar() {
     <header className={`park-nav ${scrolled ? 'scrolled' : ''}`}>
       <div className="container park-nav-inner">
         <a
-          href="#park"
+          href="#nexus-hero"
           className="brand-mark"
           onClick={(e) => {
             e.preventDefault();
-            handleNav('park');
+            handleNav('nexus-hero');
           }}
         >
           <span className="brand-dot" aria-hidden="true" />
-          <span>{data.profile.park_title || 'SREEHARI LAND'}</span>
+          <span>{data.profile.park_title || 'SREEHARI LAND // NEXUS'}</span>
         </a>
 
         <nav className="nav-links" aria-label="Primary Portfolio Navigation">
@@ -62,18 +60,18 @@ export default function Navbar() {
           <button
             type="button"
             className="btn btn-secondary"
-            style={{ padding: '0.48rem 0.9rem', fontSize: '0.82rem' }}
+            style={{ padding: '0.46rem 0.9rem', fontSize: '0.8rem' }}
             onClick={() => handleNav('resume')}
           >
-            <Compass size={14} /> Resume
+            <FileText size={14} /> Resume
           </button>
 
           <Link
             to="/admin"
             className="btn btn-accent"
-            style={{ padding: '0.48rem 0.9rem', fontSize: '0.82rem' }}
+            style={{ padding: '0.46rem 0.9rem', fontSize: '0.8rem' }}
           >
-            <Lock size={14} /> Admin CMS
+            <Lock size={14} /> CMS
           </Link>
 
           <button
@@ -95,7 +93,7 @@ export default function Navbar() {
               key={item.id}
               type="button"
               className="nav-link-btn"
-              style={{ textAlign: 'left', fontSize: '1rem', padding: '0.65rem 0.9rem' }}
+              style={{ textAlign: 'left', fontSize: '0.98rem', padding: '0.65rem 0.9rem' }}
               onClick={() => handleNav(item.id)}
             >
               {item.label}

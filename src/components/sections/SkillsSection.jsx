@@ -22,14 +22,14 @@ export default function SkillsSection() {
       <div className="container">
         <div className="section-header">
           <span className="section-kicker">
-            <Cpu size={13} /> Pavilion 03 • Velocity Coaster
+            <Cpu size={13} /> 01 // Tech Lab — Engineering Stack
           </span>
           <h2 className="section-title">
-            Technical <em>Skills</em>
+            Technical <span>Capabilities</span>
           </h2>
           <p className="section-lead">
             Full-stack software engineering, 3D WebGL graphics, cloud infrastructure, and creative
-            production toolchains.
+            production pipelines.
           </p>
         </div>
 
@@ -59,10 +59,17 @@ export default function SkillsSection() {
               transition={{ duration: 0.35, delay: idx * 0.03 }}
             >
               <div className="skill-row">
-                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '1rem' }}>
+                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '0.98rem' }}>
                   {skill.name}
                 </strong>
-                <span style={{ color: 'var(--accent-gold)', fontWeight: 700, fontSize: '0.88rem' }}>
+                <span
+                  style={{
+                    color: 'var(--accent-cyan-bright)',
+                    fontFamily: 'var(--font-mono)',
+                    fontWeight: 600,
+                    fontSize: '0.84rem',
+                  }}
+                >
                   {skill.proficiency}%
                 </span>
               </div>

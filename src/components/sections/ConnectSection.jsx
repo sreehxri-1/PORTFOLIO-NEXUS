@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Send, FileText, CheckCircle2, Ticket } from 'lucide-react';
+import { Download, Send, FileText, CheckCircle2, Radio } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 
 function buildFallbackResumeHtml(data) {
@@ -92,7 +92,6 @@ export default function ConnectSection() {
       return;
     }
 
-    // Fallback: generate clean downloadable resume HTML / print-to-PDF view
     const html = buildFallbackResumeHtml(data);
     const blob = new Blob([html], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
@@ -137,19 +136,19 @@ export default function ConnectSection() {
       <div className="container">
         <div className="section-header">
           <span className="section-kicker">
-            <Ticket size={13} /> Pavilion 09 • Ticket Booth &amp; Dispatch
+            <Radio size={13} /> 04 // Connection — Dispatch &amp; Curriculum Vitae
           </span>
           <h2 className="section-title">
-            Resume &amp; <em>Contact</em>
+            Resume &amp; <span>Connection</span>
           </h2>
           <p className="section-lead">
-            Grab the latest curriculum vitae or send a direct note for engineering roles, freelance
-            productions, and collaborations.
+            Download the current curriculum vitae or transmit a direct inquiry for software
+            architecture, 3D web engineering, or creative collaborations.
           </p>
         </div>
 
         <div className="connect-grid">
-          {/* 12. Resume Download Card */}
+          {/* Resume Download Card */}
           <div id="resume" className="glass-card resume-card" style={{ scrollMarginTop: '92px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
               <div
@@ -159,30 +158,31 @@ export default function ConnectSection() {
                   borderRadius: 14,
                   display: 'grid',
                   placeItems: 'center',
-                  background: 'var(--accent-gold-soft)',
-                  color: 'var(--accent-gold)',
+                  background: 'var(--accent-blue-soft)',
+                  border: '1px solid rgba(56, 189, 248, 0.25)',
+                  color: 'var(--accent-cyan-bright)',
                 }}
               >
                 <FileText size={24} />
               </div>
               <div>
                 <h3 style={{ margin: 0, fontFamily: 'var(--font-display)' }}>Curriculum Vitae</h3>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: '0.82rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
                   {profile.resume_filename || 'Sreehari_Resume.pdf'}
                 </div>
               </div>
             </div>
 
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
-              Includes full engineering background, full-stack architecture case studies, academic
-              credentials, and creative production highlights.
+              Complete summary of software engineering architecture, full-stack projects,
+              academic background, and multidisciplinary creative production.
             </p>
 
             <div
               style={{
                 padding: '0.9rem 1rem',
                 borderRadius: '12px',
-                background: 'rgba(255,255,255,0.03)',
+                background: 'rgba(15, 23, 42, 0.45)',
                 border: '1px solid var(--border-subtle)',
                 fontSize: '0.84rem',
                 color: 'var(--text-secondary)',
@@ -190,9 +190,9 @@ export default function ConnectSection() {
               }}
             >
               <div>
-                <strong>Status:</strong>{' '}
+                <strong>Source:</strong>{' '}
                 {profile.resume_url
-                  ? 'Custom PDF synced via Supabase Storage'
+                  ? 'Supabase Storage PDF'
                   : 'Dynamic Resume Preview (Upload custom PDF in Admin CMS)'}
               </div>
               {profile.resume_updated_at && (
@@ -207,13 +207,13 @@ export default function ConnectSection() {
             </button>
           </div>
 
-          {/* 13. Contact Form */}
+          {/* Contact Form */}
           <div className="glass-card contact-card">
             <h3 style={{ margin: '0 0 0.35rem', fontFamily: 'var(--font-display)' }}>
-              Send a Direct Dispatch
+              Direct Transmission
             </h3>
             <p style={{ margin: '0 0 1.25rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-              Messages are stored directly in PostgreSQL and visible in the Admin CMS inbox.
+              Inquiries are persisted in PostgreSQL and accessible in the Admin CMS inbox.
             </p>
 
             {submitted && (
@@ -225,14 +225,14 @@ export default function ConnectSection() {
                   gap: '0.6rem',
                   padding: '0.85rem 1rem',
                   borderRadius: '12px',
-                  background: 'rgba(52, 211, 153, 0.14)',
-                  border: '1px solid rgba(52, 211, 153, 0.4)',
+                  background: 'rgba(16, 185, 129, 0.14)',
+                  border: '1px solid rgba(16, 185, 129, 0.4)',
                   color: '#6ee7b7',
                   marginBottom: '1rem',
                 }}
               >
                 <CheckCircle2 size={18} />
-                <span>Thank you! Your message has arrived at SREEHARI LAND.</span>
+                <span>Transmission received. Thank you for reaching out.</span>
               </div>
             )}
 
@@ -242,9 +242,9 @@ export default function ConnectSection() {
                 style={{
                   padding: '0.8rem 1rem',
                   borderRadius: '12px',
-                  background: 'rgba(255, 92, 138, 0.14)',
-                  border: '1px solid rgba(255, 92, 138, 0.4)',
-                  color: '#ff9ebb',
+                  background: 'rgba(244, 63, 94, 0.14)',
+                  border: '1px solid rgba(244, 63, 94, 0.4)',
+                  color: '#fecdd3',
                   marginBottom: '1rem',
                   fontSize: '0.9rem',
                 }}
@@ -317,13 +317,13 @@ export default function ConnectSection() {
                   required
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  placeholder="Tell me about your team, timeline, or creative vision..."
+                  placeholder="Share details about your team, timeline, or project..."
                 />
               </div>
 
               <div className="field full">
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  <Send size={16} /> {submitting ? 'Sending...' : 'Send Message'}
+                  <Send size={16} /> {submitting ? 'Transmitting...' : 'Send Message'}
                 </button>
               </div>
             </form>

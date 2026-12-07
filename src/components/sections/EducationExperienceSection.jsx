@@ -11,14 +11,14 @@ export default function EducationExperienceSection() {
       <div className="container">
         <div className="section-header">
           <span className="section-kicker">
-            <Clock size={13} /> Pavilion 02 • Clockwork Promenade
+            <Clock size={13} /> 03 // Achievements — Academic &amp; Professional Trajectory
           </span>
           <h2 className="section-title">
-            Education &amp; <em>Experience</em>
+            Education &amp; <span>Experience</span>
           </h2>
           <p className="section-lead">
-            Academic foundations in computer science alongside hands-on engineering internships and
-            creative technology studio work.
+            Computer science foundations paired with software engineering internships and
+            multidisciplinary studio production.
           </p>
         </div>
 
@@ -34,7 +34,7 @@ export default function EducationExperienceSection() {
                 marginBottom: '1.15rem',
               }}
             >
-              <GraduationCap size={20} color="#f4b942" /> Education
+              <GraduationCap size={20} color="#38bdf8" /> Education
             </h3>
 
             <div className="timeline-stack">
@@ -52,7 +52,7 @@ export default function EducationExperienceSection() {
                       <h4 style={{ margin: 0, fontSize: '1.08rem', fontFamily: 'var(--font-display)' }}>
                         {edu.degree}
                       </h4>
-                      <div style={{ color: 'var(--accent-gold)', fontWeight: 600, fontSize: '0.92rem' }}>
+                      <div style={{ color: 'var(--accent-cyan-bright)', fontWeight: 600, fontSize: '0.92rem' }}>
                         {edu.institution}
                       </div>
                       {edu.field_of_study && (
@@ -95,7 +95,7 @@ export default function EducationExperienceSection() {
                 marginBottom: '1.15rem',
               }}
             >
-              <Briefcase size={20} color="#38d9f5" /> Internships &amp; Experience
+              <Briefcase size={20} color="#22d3ee" /> Internships &amp; Experience
             </h3>
 
             <div className="timeline-stack">
@@ -103,7 +103,7 @@ export default function EducationExperienceSection() {
                 <motion.article
                   key={exp.id}
                   className="glass-card timeline-card"
-                  style={{ borderLeftColor: '#38d9f5' }}
+                  style={{ borderLeftColor: 'var(--accent-cyan)' }}
                   initial={{ opacity: 0, x: 14 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.2 }}

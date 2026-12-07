@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Mail, Sparkles } from 'lucide-react';
+import { MapPin, Mail, Compass } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 
 export default function AboutSection() {
@@ -13,18 +13,18 @@ export default function AboutSection() {
       <div className="container">
         <div className="section-header">
           <span className="section-kicker">
-            <Sparkles size={13} /> Pavilion 01 • Grand Gateway
+            <Compass size={13} /> 00 // Identity Anchor
           </span>
           <h2 className="section-title">
-            About <em>{profile.full_name}</em>
+            About <span>{profile.full_name}</span>
           </h2>
-          <p className="section-lead">{profile.headline}</p>
+          <p className="section-lead">{profile.availability}</p>
         </div>
 
         <div className="about-grid">
           <motion.article
             className="glass-card about-bio-card"
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45 }}
@@ -53,7 +53,7 @@ export default function AboutSection() {
                 >
                   {profile.location && (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                      <MapPin size={14} color="#f4b942" /> {profile.location}
+                      <MapPin size={14} color="#38bdf8" /> {profile.location}
                     </span>
                   )}
                   {profile.email && (
@@ -61,7 +61,7 @@ export default function AboutSection() {
                       href={`mailto:${profile.email}`}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
                     >
-                      <Mail size={14} color="#38d9f5" /> {profile.email}
+                      <Mail size={14} color="#22d3ee" /> {profile.email}
                     </a>
                   )}
                 </div>
@@ -72,11 +72,11 @@ export default function AboutSection() {
               {profile.bio}
             </p>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
-              <span className="tag-pill">Full-Stack Software Architecture</span>
-              <span className="tag-pill">Interactive 3D Web Design</span>
-              <span className="tag-pill">Vocal Music &amp; Production</span>
-              <span className="tag-pill">Filmmaking &amp; Visual Identity</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <span className="tag-pill">Full-Stack Architecture</span>
+              <span className="tag-pill">3D Web Engineering</span>
+              <span className="tag-pill">Vocal Music &amp; Sound</span>
+              <span className="tag-pill">Filmmaking &amp; Design</span>
             </div>
           </motion.article>
 
@@ -85,10 +85,10 @@ export default function AboutSection() {
               <motion.div
                 key={`${item.label}-${idx}`}
                 className="glass-card highlight-tile"
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.4, delay: idx * 0.06 }}
+                transition={{ duration: 0.38, delay: idx * 0.05 }}
               >
                 <span className="highlight-label">{item.label}</span>
                 <span className="highlight-value">{item.value}</span>

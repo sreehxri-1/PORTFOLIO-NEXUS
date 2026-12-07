@@ -42,7 +42,7 @@ const SCHEMA_CONFIG = {
       { key: 'title', label: 'Project Title', required: true, full: false },
       { key: 'slug', label: 'Slug', required: true, placeholder: 'my-project-slug' },
       { key: 'category', label: 'Category', defaultValue: 'Full-Stack Web' },
-      { key: 'attraction_name', label: 'Park Attraction Name', defaultValue: 'Skywheel Observatory' },
+      { key: 'attraction_name', label: 'System / Node Tag', defaultValue: 'Tech Lab' },
       { key: 'tagline', label: 'Tagline', full: true },
       { key: 'summary', label: 'Overview Summary', type: 'textarea', full: true, required: true },
       { key: 'problem_statement', label: 'Problem Statement', type: 'textarea', full: true },
@@ -50,8 +50,10 @@ const SCHEMA_CONFIG = {
       { key: 'outcome_metrics', label: 'Outcome & Metrics', type: 'textarea', full: true },
       { key: 'tech_stack', label: 'Tech Stack (comma separated)', type: 'array', full: true },
       { key: 'thumbnail_url', label: 'Thumbnail URL', full: true },
+      { key: 'gallery_urls', label: 'Gallery Image URLs (comma separated)', type: 'array', full: true },
       { key: 'live_url', label: 'Live URL' },
       { key: 'repo_url', label: 'GitHub Repo URL' },
+      { key: 'featured', label: 'Featured Project', type: 'boolean', checkboxLabel: 'Show as featured', defaultValue: true },
       { key: 'sort_order', label: 'Sort Order', type: 'number', defaultValue: 1 },
     ],
   },
@@ -74,6 +76,7 @@ const SCHEMA_CONFIG = {
       },
       { key: 'proficiency', label: 'Proficiency (1-100)', type: 'number', min: 1, max: 100, defaultValue: 85 },
       { key: 'years_experience', label: 'Experience Duration', placeholder: '2+ yrs' },
+      { key: 'featured', label: 'Featured Skill', type: 'boolean', checkboxLabel: 'Highlight skill', defaultValue: true },
       { key: 'sort_order', label: 'Sort Order', type: 'number', defaultValue: 1 },
     ],
   },
@@ -102,6 +105,7 @@ const SCHEMA_CONFIG = {
       { key: 'location', label: 'Location', defaultValue: 'Remote' },
       { key: 'start_date', label: 'Start Date', required: true },
       { key: 'end_date', label: 'End Date', defaultValue: 'Present' },
+      { key: 'is_current', label: 'Current Role', type: 'boolean', checkboxLabel: 'Currently working here', defaultValue: false },
       { key: 'summary', label: 'Summary', type: 'textarea', full: true, required: true },
       { key: 'achievements', label: 'Achievements (one per line)', type: 'lines', full: true },
       { key: 'tech_used', label: 'Technologies (comma separated)', type: 'array', full: true },
@@ -118,6 +122,7 @@ const SCHEMA_CONFIG = {
       { key: 'category', label: 'Category', defaultValue: 'Certification' },
       { key: 'credential_id', label: 'Credential ID' },
       { key: 'credential_url', label: 'Verification URL', full: true },
+      { key: 'badge_url', label: 'Badge Image URL', full: true },
       { key: 'description', label: 'Description', type: 'textarea', full: true },
       { key: 'sort_order', label: 'Sort Order', type: 'number', defaultValue: 1 },
     ],
@@ -147,6 +152,7 @@ const SCHEMA_CONFIG = {
       { key: 'thumbnail_url', label: 'Cover / Thumbnail URL', full: true },
       { key: 'external_url', label: 'External Link (YouTube/Behance/Spotify)', full: true },
       { key: 'tools_or_tags', label: 'Tools & Tags (comma separated)', type: 'array', full: true },
+      { key: 'featured', label: 'Featured Work', type: 'boolean', checkboxLabel: 'Show as featured', defaultValue: true },
       { key: 'sort_order', label: 'Sort Order', type: 'number', defaultValue: 1 },
     ],
   },
@@ -303,11 +309,11 @@ export default function AdminDashboard() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div style={{ padding: '0.5rem 0.6rem 1rem', borderBottom: '1px solid var(--border-subtle)' }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, color: 'var(--accent-gold)' }}>
-            SREEHARI LAND CMS
+          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, color: 'var(--accent-cyan-bright)' }}>
+            NEXUS // CMS
           </div>
           <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-            Mode: {dataMode === 'supabase' ? 'Live Supabase' : 'Local Demo Store'}
+            Mode: {dataMode === 'supabase' ? 'Supabase Auth & DB' : 'Local Dev Store'}
           </div>
         </div>
 
@@ -338,7 +344,7 @@ export default function AdminDashboard() {
             </button>
           )}
           <Link to="/" className="btn btn-secondary" style={{ fontSize: '0.82rem' }}>
-            <ArrowLeft size={14} /> View Live Park
+            <ArrowLeft size={14} /> View Live NEXUS
           </Link>
           <button
             type="button"

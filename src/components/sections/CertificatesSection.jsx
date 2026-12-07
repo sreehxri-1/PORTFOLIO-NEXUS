@@ -11,13 +11,13 @@ export default function CertificatesSection() {
       <div className="container">
         <div className="section-header">
           <span className="section-kicker">
-            <Award size={13} /> Pavilion 08 • Hall of Trophies
+            <Award size={13} /> 03 // Achievements — Verified Credentials
           </span>
           <h2 className="section-title">
-            Certificates &amp; <em>Achievements</em>
+            Certificates &amp; <span>Recognition</span>
           </h2>
           <p className="section-lead">
-            Verified technical certifications, engineering honors, and film festival distinctions.
+            Verified technical certifications, engineering distinctions, and filmmaking honors.
           </p>
         </div>
 
@@ -32,10 +32,10 @@ export default function CertificatesSection() {
               transition={{ duration: 0.35, delay: idx * 0.05 }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-                <span className="tag-pill" style={{ color: 'var(--accent-gold)' }}>
+                <span className="tag-pill" style={{ color: 'var(--accent-cyan-bright)' }}>
                   {cert.category}
                 </span>
-                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                <span style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
                   {cert.issue_date}
                 </span>
               </div>
@@ -65,7 +65,7 @@ export default function CertificatesSection() {
                 }}
               >
                 {cert.credential_id && (
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
                     ID: {cert.credential_id}
                   </span>
                 )}

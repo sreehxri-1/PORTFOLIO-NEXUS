@@ -8,13 +8,15 @@ function MusicTrackDeck({ item, isPlaying, onTogglePlay }) {
     <article className="glass-card creative-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
         <div>
-          <span className="tag-pill" style={{ color: 'var(--accent-emerald)' }}>
+          <span className="tag-pill" style={{ color: 'var(--accent-cyan-bright)' }}>
             {item.year || 'Release'} • {item.duration_or_format || 'Audio'}
           </span>
           <h3 style={{ margin: '0.6rem 0 0.2rem', fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
             {item.title}
           </h3>
-          <div style={{ color: 'var(--accent-gold)', fontSize: '0.86rem' }}>{item.role || item.subtitle}</div>
+          <div style={{ color: 'var(--accent-cyan)', fontSize: '0.86rem' }}>
+            {item.role || item.subtitle}
+          </div>
         </div>
         <button
           type="button"
@@ -31,7 +33,7 @@ function MusicTrackDeck({ item, isPlaying, onTogglePlay }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
             <Volume2 size={14} />
-            {item.media_url ? 'Studio Audio Stream' : 'Ambient Synth Preview (Upload MP3 in Admin CMS)'}
+            {item.media_url ? 'Studio Audio Stream' : 'Harmonic Preview (Upload MP3 in CMS)'}
           </span>
           <span>{isPlaying ? 'Playing' : 'Ready'}</span>
         </div>
@@ -42,8 +44,8 @@ function MusicTrackDeck({ item, isPlaying, onTogglePlay }) {
               key={i}
               className="waveform-bar"
               style={{
-                height: isPlaying ? `${Math.max(22, ((h + (i * 17)) % 95))}%` : `${Math.round(h * 0.45)}%`,
-                opacity: isPlaying ? 1 : 0.45,
+                height: isPlaying ? `${Math.max(22, (h + i * 17) % 95)}%` : `${Math.round(h * 0.45)}%`,
+                opacity: isPlaying ? 1 : 0.42,
               }}
             />
           ))}
@@ -66,7 +68,7 @@ function MusicTrackDeck({ item, isPlaying, onTogglePlay }) {
             target="_blank"
             rel="noreferrer"
             className="tag-pill"
-            style={{ color: 'var(--accent-cyan)' }}
+            style={{ color: 'var(--accent-cyan-bright)' }}
           >
             Listen <ExternalLink size={12} />
           </a>
@@ -123,7 +125,6 @@ export default function CreativeSections() {
       audio.play().catch(() => setPlayingTrackId(null));
       audioRef.current = audio;
     } else if (typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) {
-      // Gentle harmonic arpeggio preview when no MP3 has been uploaded yet
       const Ctx = window.AudioContext || window.webkitAudioContext;
       const ctx = new Ctx();
       audioCtxRef.current = ctx;
@@ -137,7 +138,7 @@ export default function CreativeSections() {
         osc.type = 'sine';
         osc.frequency.value = notes[step % notes.length];
         gain.gain.setValueAtTime(0.001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.08);
         gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.65);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -153,18 +154,18 @@ export default function CreativeSections() {
 
   return (
     <div id="creative">
-      {/* 8. Music & Singing Portfolio */}
+      {/* Music & Singing Portfolio */}
       <section id="music" className="section-block">
         <div className="container">
           <div className="section-header">
-            <span className="section-kicker" style={{ color: '#34d399', borderColor: 'rgba(52,211,153,0.3)', background: 'rgba(52,211,153,0.12)' }}>
-              <Music size={13} /> Pavilion 05 • Starlight Amphitheater
+            <span className="section-kicker">
+              <Music size={13} /> 02 // Creative Dimension — Sound &amp; Vocals
             </span>
             <h2 className="section-title">
-              Music &amp; <em>Singing</em>
+              Music &amp; <span>Singing</span>
             </h2>
             <p className="section-lead">
-              Vocal performances, acoustic arrangements, and harmonic soundscapes crafted for stage
+              Vocal performances, acoustic arrangements, and spatial soundscapes crafted for stage
               and studio.
             </p>
           </div>
@@ -182,19 +183,19 @@ export default function CreativeSections() {
         </div>
       </section>
 
-      {/* 9. Video Editing & Filmmaking */}
+      {/* Video Editing & Filmmaking */}
       <section id="film" className="section-block">
         <div className="container">
           <div className="section-header">
-            <span className="section-kicker" style={{ color: '#ff5c8a', borderColor: 'rgba(255,92,138,0.32)', background: 'rgba(255,92,138,0.12)' }}>
-              <Film size={13} /> Pavilion 06 • Cinema Carousel
+            <span className="section-kicker">
+              <Film size={13} /> 02 // Creative Dimension — Motion &amp; Cinema
             </span>
             <h2 className="section-title">
-              Video Editing &amp; <em>Filmmaking</em>
+              Video Editing &amp; <span>Filmmaking</span>
             </h2>
             <p className="section-lead">
-              Narrative short films, commercial launch reels, color grading workflows, and rhythmic
-              sound-led cuts.
+              Narrative short films, commercial launch reels, color grading pipelines, and sound-led
+              editorial cuts.
             </p>
           </div>
 
@@ -210,19 +211,24 @@ export default function CreativeSections() {
               >
                 <div className="media-preview-box">
                   {item.media_url ? (
-                    <video src={item.media_url} controls preload="metadata" poster={item.thumbnail_url || undefined} />
+                    <video
+                      src={item.media_url}
+                      controls
+                      preload="metadata"
+                      poster={item.thumbnail_url || undefined}
+                    />
                   ) : item.thumbnail_url ? (
                     <img src={item.thumbnail_url} alt={item.title} loading="lazy" />
                   ) : (
                     <div style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--text-muted)' }}>
-                      <Film size={32} color="#ff5c8a" style={{ margin: '0 auto 0.5rem' }} />
+                      <Film size={30} color="#38bdf8" style={{ margin: '0 auto 0.5rem' }} />
                       <div style={{ fontSize: '0.82rem' }}>{item.duration_or_format || '4K Master Reel'}</div>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-rose)', fontWeight: 600 }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-cyan-bright)', fontWeight: 600 }}>
                     {item.role} • {item.year}
                   </span>
                   <h3 style={{ margin: '0.25rem 0 0', fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
@@ -246,7 +252,7 @@ export default function CreativeSections() {
                       target="_blank"
                       rel="noreferrer"
                       className="tag-pill"
-                      style={{ color: 'var(--accent-cyan)' }}
+                      style={{ color: 'var(--accent-cyan-bright)' }}
                     >
                       Watch Film <ExternalLink size={12} />
                     </a>
@@ -258,18 +264,19 @@ export default function CreativeSections() {
         </div>
       </section>
 
-      {/* 10. Graphic Design Portfolio */}
+      {/* Graphic Design Portfolio */}
       <section id="design" className="section-block">
         <div className="container">
           <div className="section-header">
-            <span className="section-kicker" style={{ color: '#a78bfa', borderColor: 'rgba(167,139,250,0.34)', background: 'rgba(167,139,250,0.12)' }}>
-              <Palette size={13} /> Pavilion 07 • Poster &amp; Print Arcade
+            <span className="section-kicker">
+              <Palette size={13} /> 02 // Creative Dimension — Visual Systems
             </span>
             <h2 className="section-title">
-              Graphic <em>Design</em>
+              Graphic <span>Design</span>
             </h2>
             <p className="section-lead">
-              Brand identity systems, typography experiments, editorial layouts, and poster art.
+              Brand identity systems, architectural typography, editorial design systems, and
+              visual direction.
             </p>
           </div>
 
@@ -301,7 +308,7 @@ export default function CreativeSections() {
                         width: '100%',
                         height: '165px',
                         background:
-                          'linear-gradient(135deg, rgba(167,139,250,0.22), rgba(244,185,66,0.2), rgba(56,217,245,0.18))',
+                          'linear-gradient(135deg, rgba(37,99,235,0.2), rgba(6,11,22,0.9), rgba(34,211,238,0.16))',
                         display: 'grid',
                         placeItems: 'center',
                         padding: '1rem',
@@ -309,7 +316,7 @@ export default function CreativeSections() {
                       }}
                     >
                       <div>
-                        <Palette size={28} color="#a78bfa" style={{ margin: '0 auto 0.45rem' }} />
+                        <Palette size={26} color="#38bdf8" style={{ margin: '0 auto 0.45rem' }} />
                         <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700 }}>
                           {item.subtitle || item.title}
                         </div>
@@ -319,7 +326,7 @@ export default function CreativeSections() {
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-violet)', fontWeight: 600 }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-cyan-bright)', fontWeight: 600 }}>
                     {item.duration_or_format || item.subtitle} • {item.year}
                   </span>
                   <h3 style={{ margin: '0.25rem 0 0', fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
@@ -340,7 +347,7 @@ export default function CreativeSections() {
                   <button
                     type="button"
                     className="tag-pill"
-                    style={{ cursor: 'pointer', color: 'var(--accent-gold)' }}
+                    style={{ cursor: 'pointer', color: 'var(--accent-cyan-bright)' }}
                     onClick={() => setLightboxItem(item)}
                   >
                     Inspect Work

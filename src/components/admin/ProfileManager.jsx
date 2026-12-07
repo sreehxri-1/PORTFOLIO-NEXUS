@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Save } from 'lucide-react';
+import { Save, Plus, Trash2 } from 'lucide-react';
 
 export default function ProfileManager({ profile, onSave }) {
   const [form, setForm] = useState(profile);
@@ -11,6 +11,28 @@ export default function ProfileManager({ profile, onSave }) {
   }, [profile]);
 
   const socials = form.social_links || {};
+  const highlights = Array.isArray(form.highlights) ? form.highlights : [];
+
+  const updateHighlight = (index, key, value) => {
+    const next = highlights.map((item, idx) =>
+      idx === index ? { ...item, [key]: value } : item
+    );
+    setForm({ ...form, highlights: next });
+  };
+
+  const addHighlight = () => {
+    setForm({
+      ...form,
+      highlights: [...highlights, { label: 'New Metric', value: 'Value' }],
+    });
+  };
+
+  const removeHighlight = (index) => {
+    setForm({
+      ...form,
+      highlights: highlights.filter((_, idx) => idx !== index),
+    });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,9 +51,12 @@ export default function ProfileManager({ profile, onSave }) {
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)' }}>Profile &amp; Park Identity</h2>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)' }}>
+          Profile &amp; Universe Identity
+        </h2>
         <p style={{ margin: '0.25rem 0 0', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          Manage hero headlines, About Me bio, availability status, avatar, and social links.
+          Manage hero headlines, About Me bio, availability badge, avatar, social links, and
+          highlight metrics.
         </p>
       </div>
 
@@ -53,7 +78,7 @@ export default function ProfileManager({ profile, onSave }) {
         </div>
 
         <div className="field">
-          <label htmlFor="prof-park">Park Brand Title</label>
+          <label htmlFor="prof-park">Universe Brand Label</label>
           <input
             id="prof-park"
             className="input"
@@ -63,7 +88,7 @@ export default function ProfileManager({ profile, onSave }) {
         </div>
 
         <div className="field full">
-          <label htmlFor="prof-headline">Headline</label>
+          <label htmlFor="prof-headline">Main Hero Headline</label>
           <input
             id="prof-headline"
             className="input"
@@ -73,7 +98,7 @@ export default function ProfileManager({ profile, onSave }) {
         </div>
 
         <div className="field full">
-          <label htmlFor="prof-subheadline">Hero Subheadline</label>
+          <label htmlFor="prof-subheadline">Hero Introduction Subtitle</label>
           <input
             id="prof-subheadline"
             className="input"
@@ -114,7 +139,7 @@ export default function ProfileManager({ profile, onSave }) {
         </div>
 
         <div className="field">
-          <label htmlFor="prof-avail">Availability Badge</label>
+          <label htmlFor="prof-avail">Availability Status</label>
           <input
             id="prof-avail"
             className="input"
@@ -128,7 +153,7 @@ export default function ProfileManager({ profile, onSave }) {
           <input
             id="prof-avatar"
             className="input"
-            placeholder="Paste URL from Media Manager"
+            placeholder="Paste URL from Media Storage"
             value={form.avatar_url || ''}
             onChange={(e) => setForm({ ...form, avatar_url: e.target.value })}
           />
@@ -153,7 +178,67 @@ export default function ProfileManager({ profile, onSave }) {
           </div>
         ))}
 
-        <div className="field full">
+        {/* Editable Profile Highlights */}
+        <div className="field full" style={{ marginTop: '0.5rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '0.6rem',
+            }}
+          >
+            <label style={{ margin: 0 }}>About Highlight Tiles</label>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ padding: '0.38rem 0.8rem', fontSize: '0.8rem' }}
+              onClick={addHighlight}
+            >
+              <Plus size={14} /> Add Highlight
+            </button>
+          </div>
+
+          <div style={{ display: 'grid', gap: '0.65rem' }}>
+            {highlights.map((item, idx) => (
+              <div
+                key={idx}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr auto',
+                  gap: '0.6rem',
+                  alignItems: 'center',
+                }}
+              >
+                <input
+                  className="input"
+                  aria-label={`Highlight ${idx + 1} label`}
+                  placeholder="Label (e.g. Core Craft)"
+                  value={item.label || ''}
+                  onChange={(e) => updateHighlight(idx, 'label', e.target.value)}
+                />
+                <input
+                  className="input"
+                  aria-label={`Highlight ${idx + 1} value`}
+                  placeholder="Value (e.g. Full-Stack + 3D)"
+                  value={item.value || ''}
+                  onChange={(e) => updateHighlight(idx, 'value', e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  style={{ padding: '0.55rem' }}
+                  aria-label={`Remove highlight ${idx + 1}`}
+                  onClick={() => removeHighlight(idx)}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="field full" style={{ marginTop: '0.5rem' }}>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             <Save size={16} /> {saving ? 'Saving Profile...' : 'Save Profile'}
           </button>
