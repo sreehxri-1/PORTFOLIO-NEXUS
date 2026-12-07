@@ -32,12 +32,21 @@ export function PortfolioProvider({ children }) {
   });
   const [activeZone, setActiveZone] = useState('tech-lab');
   const [selectedProjectSlug, setSelectedProjectSlug] = useState(null);
-  const [parkViewMode, setParkViewMode] = useState(() => {
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return '2d';
+  const [parkViewMode, setParkViewMode] = useState('3d');
+  const [reducedMotion, setReducedMotion] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
-    return '3d';
+    return false;
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setReducedMotion(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   const refreshData = useCallback(async (includeMessages = false) => {
     setLoading(true);
@@ -231,6 +240,7 @@ export function PortfolioProvider({ children }) {
         setSelectedProjectSlug,
         parkViewMode,
         setParkViewMode,
+        reducedMotion,
         refreshData,
         signInAdmin,
         signOutAdmin,

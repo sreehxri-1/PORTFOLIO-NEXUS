@@ -98,12 +98,22 @@ export default function ProfileManager({ profile, onSave }) {
         </div>
 
         <div className="field full">
-          <label htmlFor="prof-subheadline">Hero Introduction Subtitle</label>
+          <label htmlFor="prof-subheadline">Hero Tagline</label>
           <input
             id="prof-subheadline"
             className="input"
             value={form.subheadline || ''}
             onChange={(e) => setForm({ ...form, subheadline: e.target.value })}
+          />
+        </div>
+
+        <div className="field full">
+          <label htmlFor="prof-hero-intro">Hero Introduction Line</label>
+          <input
+            id="prof-hero-intro"
+            className="input"
+            value={form.hero_intro || ''}
+            onChange={(e) => setForm({ ...form, hero_intro: e.target.value })}
           />
         </div>
 

@@ -4,29 +4,47 @@ import { Environment, Html, Lightformer, Line, OrbitControls } from '@react-thre
 import * as THREE from 'three';
 import { NEXUS_PILLARS } from '../../data/seedData';
 
-function CameraRig({ activeZoneId }) {
-  const { size } = useThree();
+function PortalCameraRig({ activeZoneId, portalOffsetX, isMobile, reducedMotion }) {
+  const { camera } = useThree();
   const controlsRef = useRef();
-  const targetLookAt = useRef(new THREE.Vector3(0, 0.25, 0));
+  const introProgress = useRef(reducedMotion ? 1 : 0);
+  const userInteracting = useRef(false);
+  const targetLookAt = useRef(new THREE.Vector3(portalOffsetX * 0.45, 0.2, 0));
+
+  const startPos = useMemo(
+    () => new THREE.Vector3(portalOffsetX + 2.4, 4.4, isMobile ? 18.5 : 16.5),
+    [portalOffsetX, isMobile]
+  );
+  const settledPos = useMemo(
+    () => new THREE.Vector3(portalOffsetX * 0.25, isMobile ? 1.75 : 1.35, isMobile ? 10.6 : 8.5),
+    [portalOffsetX, isMobile]
+  );
 
   const activePillar = useMemo(
     () => NEXUS_PILLARS.find((p) => p.id === activeZoneId) || null,
     [activeZoneId]
   );
 
-  const isCompact = size.width < 768;
-
   useFrame((_, delta) => {
     if (!controlsRef.current) return;
-    const desired = activePillar
-      ? new THREE.Vector3(
-          activePillar.position[0] * 0.28,
-          activePillar.position[1] * 0.25 + 0.2,
-          activePillar.position[2] * 0.28
-        )
-      : new THREE.Vector3(0, 0.2, 0);
 
-    targetLookAt.current.lerp(desired, Math.min(1, delta * 2.8));
+    // Cinematic approach on initial load, then yield cleanly to user & idle orbit
+    if (introProgress.current < 1 && !userInteracting.current) {
+      introProgress.current = Math.min(1, introProgress.current + delta * 0.48);
+      const t = 1 - Math.pow(1 - introProgress.current, 3);
+      camera.position.lerpVectors(startPos, settledPos, t);
+    }
+
+    const baseTargetX = isMobile ? 0 : portalOffsetX * 0.35;
+    const desiredTarget = activePillar
+      ? new THREE.Vector3(
+          baseTargetX + activePillar.position[0] * 0.22,
+          activePillar.position[1] * 0.2 + 0.18,
+          activePillar.position[2] * 0.22
+        )
+      : new THREE.Vector3(baseTargetX, 0.2, 0);
+
+    targetLookAt.current.lerp(desiredTarget, reducedMotion ? 1 : Math.min(1, delta * 2.6));
     controlsRef.current.target.copy(targetLookAt.current);
     controlsRef.current.update();
   });
@@ -36,128 +54,237 @@ function CameraRig({ activeZoneId }) {
       ref={controlsRef}
       enablePan={false}
       enableZoom={true}
-      minDistance={isCompact ? 9.5 : 7.5}
-      maxDistance={17}
-      maxPolarAngle={Math.PI / 2.08}
+      minDistance={isMobile ? 7.8 : 6.4}
+      maxDistance={16}
+      maxPolarAngle={Math.PI / 2.04}
       minPolarAngle={Math.PI / 4.2}
-      autoRotate
-      autoRotateSpeed={0.28}
+      autoRotate={!reducedMotion}
+      autoRotateSpeed={0.3}
+      onStart={() => {
+        userInteracting.current = true;
+        introProgress.current = 1;
+      }}
     />
   );
 }
 
-function CentralOrbitalCore() {
-  const outerRingRef = useRef();
-  const midRingRef = useRef();
-  const innerRingRef = useRef();
-  const coreRef = useRef();
+function AtmosphericDust({ count = 90, reducedMotion }) {
+  const pointsRef = useRef();
 
-  useFrame((_, delta) => {
-    if (outerRingRef.current) {
-      outerRingRef.current.rotation.y += delta * 0.18;
-      outerRingRef.current.rotation.x = Math.PI * 0.36;
+  const positions = useMemo(() => {
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i += 1) {
+      const r = 3.5 + (i % 7) * 1.15;
+      const theta = i * 2.39996;
+      arr[i * 3] = Math.cos(theta) * r;
+      arr[i * 3 + 1] = ((i % 11) - 5) * 0.65;
+      arr[i * 3 + 2] = Math.sin(theta) * r;
     }
-    if (midRingRef.current) {
-      midRingRef.current.rotation.z -= delta * 0.24;
-      midRingRef.current.rotation.y += delta * 0.12;
-    }
-    if (innerRingRef.current) {
-      innerRingRef.current.rotation.x += delta * 0.3;
-    }
-    if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 0.22;
-      coreRef.current.rotation.z += delta * 0.08;
+    return arr;
+  }, [count]);
+
+  useFrame(({ clock }) => {
+    if (pointsRef.current && !reducedMotion) {
+      pointsRef.current.rotation.y = clock.getElapsedTime() * 0.025;
     }
   });
 
   return (
-    <group position={[0, 0.35, 0]}>
-      {/* Inner obsidian metallic core */}
-      <mesh ref={coreRef}>
-        <icosahedronGeometry args={[0.92, 1]} />
-        <meshStandardMaterial
-          color="#0a162e"
-          metalness={0.88}
-          roughness={0.22}
-          envMapIntensity={1.4}
-        />
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#7dd3fc"
+        size={0.045}
+        transparent
+        opacity={0.42}
+        sizeAttenuation
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
+function MonumentalPortalCore({ reducedMotion }) {
+  const outerRingRef = useRef();
+  const midRingRef = useRef();
+  const innerRingRef = useRef();
+  const coreRef = useRef();
+  const energyArcRef = useRef();
+
+  const radialFins = useMemo(() => Array.from({ length: 12 }, (_, idx) => (idx / 12) * Math.PI * 2), []);
+
+  useFrame(({ clock }, delta) => {
+    if (reducedMotion) return;
+    const t = clock.getElapsedTime();
+
+    if (outerRingRef.current) {
+      outerRingRef.current.rotation.z += delta * 0.1;
+    }
+    if (midRingRef.current) {
+      midRingRef.current.rotation.y += delta * 0.22;
+      midRingRef.current.rotation.x = Math.PI * 0.34 + Math.sin(t * 0.3) * 0.08;
+    }
+    if (innerRingRef.current) {
+      innerRingRef.current.rotation.x -= delta * 0.28;
+      innerRingRef.current.rotation.z += delta * 0.16;
+    }
+    if (coreRef.current) {
+      coreRef.current.rotation.y += delta * 0.24;
+      coreRef.current.rotation.x = Math.sin(t * 0.4) * 0.15;
+    }
+    if (energyArcRef.current) {
+      energyArcRef.current.rotation.z -= delta * 0.18;
+    }
+  });
+
+  return (
+    <group position={[0, 0.25, 0]}>
+      {/* Primary Monumental Portal Aperture Ring */}
+      <group ref={outerRingRef}>
+        <mesh castShadow receiveShadow>
+          <torusGeometry args={[2.85, 0.14, 24, 96]} />
+          <meshStandardMaterial color="#1e293b" metalness={0.92} roughness={0.22} />
+        </mesh>
+
+        {/* Recessed Electric-Blue Energy Channel inside Portal Frame */}
+        <mesh>
+          <torusGeometry args={[2.72, 0.028, 12, 96]} />
+          <meshStandardMaterial
+            color="#38bdf8"
+            emissive="#0284c7"
+            emissiveIntensity={0.85}
+            metalness={0.6}
+            roughness={0.2}
+          />
+        </mesh>
+
+        {/* 12 Machined Structural Buttress Fins */}
+        {radialFins.map((angle, i) => (
+          <group key={i} rotation={[0, 0, angle]}>
+            <mesh position={[2.85, 0, 0]} castShadow>
+              <boxGeometry args={[0.34, 0.12, 0.38]} />
+              <meshStandardMaterial color="#334155" metalness={0.9} roughness={0.26} />
+            </mesh>
+            <mesh position={[2.68, 0, 0]}>
+              <boxGeometry args={[0.08, 0.04, 0.24]} />
+              <meshStandardMaterial
+                color="#22d3ee"
+                emissive="#0ea5e9"
+                emissiveIntensity={0.75}
+              />
+            </mesh>
+          </group>
+        ))}
+      </group>
+
+      {/* Secondary Titanium Gimbal Ring */}
+      <mesh ref={midRingRef} castShadow>
+        <torusGeometry args={[2.18, 0.055, 20, 84]} />
+        <meshStandardMaterial color="#64748b" metalness={0.94} roughness={0.2} />
       </mesh>
 
-      {/* Precision titanium geodesic wireframe overlay */}
-      <mesh>
-        <icosahedronGeometry args={[0.96, 1]} />
-        <meshStandardMaterial
-          color="#38bdf8"
-          emissive="#0284c7"
-          emissiveIntensity={0.45}
-          wireframe
-          transparent
-          opacity={0.35}
-        />
-      </mesh>
-
-      {/* Optical glass containment shell */}
-      <mesh>
-        <sphereGeometry args={[1.38, 48, 48]} />
-        <meshPhysicalMaterial
-          color="#e0f2fe"
-          transmission={0.78}
-          opacity={1}
-          transparent
-          roughness={0.07}
-          metalness={0.05}
-          ior={1.45}
-          thickness={0.55}
-          reflectivity={0.85}
-          clearcoat={1}
-          clearcoatRoughness={0.06}
-        />
-      </mesh>
-
-      {/* Outer brushed titanium gimbal ring */}
-      <mesh ref={outerRingRef}>
-        <torusGeometry args={[2.35, 0.045, 20, 96]} />
-        <meshStandardMaterial color="#64748b" metalness={0.92} roughness={0.22} />
-      </mesh>
-
-      {/* Mid dark titanium gimbal ring with subtle cyan accent */}
-      <mesh ref={midRingRef}>
-        <torusGeometry args={[1.95, 0.032, 16, 84]} />
-        <meshStandardMaterial
-          color="#334155"
-          metalness={0.9}
-          roughness={0.26}
-          emissive="#0ea5e9"
-          emissiveIntensity={0.18}
-        />
-      </mesh>
-
-      {/* Inner precision cyan ring */}
+      {/* Inner Precision Energy Conduit Ring */}
       <mesh ref={innerRingRef}>
-        <torusGeometry args={[1.62, 0.018, 12, 72]} />
+        <torusGeometry args={[1.68, 0.025, 16, 72]} />
         <meshStandardMaterial
           color="#38bdf8"
           emissive="#22d3ee"
-          emissiveIntensity={0.55}
+          emissiveIntensity={0.7}
           metalness={0.75}
-          roughness={0.2}
+          roughness={0.18}
         />
       </mesh>
+
+      {/* Subtle Energy Horizon Arc */}
+      <mesh ref={energyArcRef} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[2.45, 0.015, 10, 84, Math.PI * 1.4]} />
+        <meshStandardMaterial
+          color="#3b82f6"
+          emissive="#2563eb"
+          emissiveIntensity={0.8}
+        />
+      </mesh>
+
+      {/* Central Optical Glass Containment Shell */}
+      <mesh>
+        <sphereGeometry args={[1.22, 42, 42]} />
+        <meshPhysicalMaterial
+          color="#bae6fd"
+          transparent
+          opacity={0.28}
+          roughness={0.06}
+          metalness={0.12}
+          clearcoat={1}
+          clearcoatRoughness={0.05}
+          reflectivity={0.95}
+          envMapIntensity={2.0}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Inner Faceted Obsidian & Cobalt Core */}
+      <mesh ref={coreRef} castShadow>
+        <icosahedronGeometry args={[0.78, 1]} />
+        <meshStandardMaterial
+          color="#09152b"
+          metalness={0.92}
+          roughness={0.18}
+          envMapIntensity={1.6}
+        />
+      </mesh>
+
+      {/* Illuminated Geodesic Energy Lattice */}
+      <mesh>
+        <icosahedronGeometry args={[0.82, 1]} />
+        <meshStandardMaterial
+          color="#38bdf8"
+          emissive="#0ea5e9"
+          emissiveIntensity={0.65}
+          wireframe
+          transparent
+          opacity={0.48}
+        />
+      </mesh>
+
+      {/* Architectural Obsidian Portal Pedestal Base */}
+      <group position={[0, -2.55, 0]}>
+        <mesh receiveShadow castShadow position={[0, 0.2, 0]}>
+          <cylinderGeometry args={[2.6, 3.1, 0.36, 48]} />
+          <meshStandardMaterial color="#050a16" metalness={0.82} roughness={0.3} />
+        </mesh>
+        <mesh receiveShadow position={[0, 0.39, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[2.25, 2.34, 64]} />
+          <meshStandardMaterial
+            color="#38bdf8"
+            emissive="#0284c7"
+            emissiveIntensity={0.7}
+          />
+        </mesh>
+        {/* Portal Support Pylons */}
+        {[-1.95, 1.95].map((x) => (
+          <mesh key={x} position={[x, 0.85, 0]} castShadow>
+            <boxGeometry args={[0.28, 1.2, 0.48]} />
+            <meshStandardMaterial color="#0f172a" metalness={0.88} roughness={0.28} />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }
 
-function OrbitalNode({ pillar, isActive, onHover, onSelect }) {
+function GatewayNode({ pillar, isActive, onHover, onSelect, reducedMotion }) {
   const ringRef = useRef();
   const [hovered, setHovered] = useState(false);
 
-  const origin = useMemo(() => new THREE.Vector3(0, 0.35, 0), []);
+  const origin = useMemo(() => new THREE.Vector3(0, -1.9, 0), []);
   const target = useMemo(() => new THREE.Vector3(...pillar.position), [pillar.position]);
 
   useFrame(({ clock }, delta) => {
-    if (ringRef.current) {
+    if (ringRef.current && !reducedMotion) {
       ringRef.current.rotation.z += delta * 0.45;
-      ringRef.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.6) * 0.25 + 1.05;
+      ringRef.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.55) * 0.22 + 1.1;
     }
   });
 
@@ -165,13 +292,13 @@ function OrbitalNode({ pillar, isActive, onHover, onSelect }) {
 
   return (
     <group>
-      {/* Architectural vector tether from Orbital Core to Node */}
+      {/* Subtle Energy Conduit Tether */}
       <Line
         points={[origin, target]}
-        color={highlighted ? '#38bdf8' : '#1e293b'}
-        lineWidth={highlighted ? 1.4 : 0.85}
+        color={highlighted ? '#38bdf8' : '#1e3a5f'}
+        lineWidth={highlighted ? 1.5 : 0.8}
         transparent
-        opacity={highlighted ? 0.65 : 0.38}
+        opacity={highlighted ? 0.72 : 0.3}
       />
 
       <group
@@ -191,45 +318,53 @@ function OrbitalNode({ pillar, isActive, onHover, onSelect }) {
           document.body.style.cursor = 'auto';
         }}
       >
-        {/* Obsidian metallic node sphere */}
-        <mesh>
-          <sphereGeometry args={[0.34, 28, 28]} />
+        {/* Distinct Geometric Core per Gateway */}
+        <mesh castShadow>
+          {pillar.id === 'tech-lab' ? (
+            <octahedronGeometry args={[0.32, 0]} />
+          ) : pillar.id === 'creative' ? (
+            <icosahedronGeometry args={[0.3, 0]} />
+          ) : pillar.id === 'achievements' ? (
+            <dodecahedronGeometry args={[0.3, 0]} />
+          ) : (
+            <sphereGeometry args={[0.28, 24, 24]} />
+          )}
           <meshStandardMaterial
-            color={highlighted ? '#0f274a' : '#091122'}
-            metalness={0.86}
-            roughness={0.2}
+            color={highlighted ? '#0f2b52' : '#081224'}
+            metalness={0.88}
+            roughness={0.18}
             emissive={pillar.color}
-            emissiveIntensity={highlighted ? 0.42 : 0.14}
+            emissiveIntensity={highlighted ? 0.6 : 0.18}
           />
         </mesh>
 
-        {/* Glass outer halo */}
+        {/* Glass Outer Shell */}
         <mesh>
-          <sphereGeometry args={[0.44, 24, 24]} />
+          <sphereGeometry args={[0.42, 20, 20]} />
           <meshPhysicalMaterial
             color="#bae6fd"
-            transmission={0.65}
             transparent
-            roughness={0.1}
-            ior={1.4}
-            thickness={0.2}
+            opacity={0.22}
+            roughness={0.08}
+            clearcoat={1}
+            depthWrite={false}
           />
         </mesh>
 
-        {/* Machined orbital ring around node */}
+        {/* Machined Titanium Ring */}
         <mesh ref={ringRef}>
-          <torusGeometry args={[0.62, 0.022, 12, 48]} />
+          <torusGeometry args={[0.58, 0.022, 12, 42]} />
           <meshStandardMaterial
             color={highlighted ? '#38bdf8' : '#475569'}
-            metalness={0.9}
+            metalness={0.92}
             roughness={0.22}
-            emissive={highlighted ? '#22d3ee' : '#000000'}
-            emissiveIntensity={highlighted ? 0.5 : 0}
+            emissive={highlighted ? '#0ea5e9' : '#000000'}
+            emissiveIntensity={highlighted ? 0.55 : 0}
           />
         </mesh>
 
         {highlighted && (
-          <Html position={[0, 0.92, 0]} center distanceFactor={11}>
+          <Html position={[0, 0.85, 0]} center distanceFactor={10}>
             <button
               type="button"
               onClick={(e) => {
@@ -237,15 +372,15 @@ function OrbitalNode({ pillar, isActive, onHover, onSelect }) {
                 onSelect(pillar.id);
               }}
               style={{
-                background: 'rgba(4, 8, 18, 0.9)',
-                border: '1px solid rgba(56, 189, 248, 0.45)',
+                background: 'rgba(3, 6, 14, 0.92)',
+                border: '1px solid rgba(56, 189, 248, 0.48)',
                 color: '#f8fafc',
                 borderRadius: '10px',
                 padding: '6px 12px',
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
                 backdropFilter: 'blur(10px)',
-                boxShadow: '0 12px 28px rgba(0, 0, 0, 0.65)',
+                boxShadow: '0 14px 32px rgba(0, 0, 0, 0.72)',
                 textAlign: 'left',
               }}
             >
@@ -277,30 +412,27 @@ function OrbitalNode({ pillar, isActive, onHover, onSelect }) {
   );
 }
 
-function ArchitecturalHorizon() {
+function ArchitecturalFloor() {
   return (
-    <group position={[0, -2.05, 0]}>
-      {/* Dark obsidian reflective deck */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[18, 64]} />
+    <group position={[0, -2.5, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[22, 64]} />
         <meshStandardMaterial
-          color="#040812"
-          metalness={0.75}
-          roughness={0.34}
-          envMapIntensity={0.65}
+          color="#03060f"
+          metalness={0.78}
+          roughness={0.32}
+          envMapIntensity={0.75}
         />
       </mesh>
-
-      {/* Concentric titanium floor inlays */}
-      {[3.4, 5.8, 8.6].map((radius, idx) => (
-        <mesh key={radius} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-          <ringGeometry args={[radius, radius + 0.03, 96]} />
+      {[4.2, 6.8, 10.2].map((r, idx) => (
+        <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
+          <ringGeometry args={[r, r + 0.025, 96]} />
           <meshStandardMaterial
-            color={idx === 1 ? '#1e3a5f' : '#0f172a'}
+            color={idx === 0 ? '#1e3a5f' : '#0f172a'}
             metalness={0.85}
             roughness={0.3}
-            emissive={idx === 1 ? '#0ea5e9' : '#000000'}
-            emissiveIntensity={idx === 1 ? 0.2 : 0}
+            emissive={idx === 0 ? '#0284c7' : '#000000'}
+            emissiveIntensity={idx === 0 ? 0.25 : 0}
           />
         </mesh>
       ))}
@@ -308,60 +440,87 @@ function ArchitecturalHorizon() {
   );
 }
 
-export default function NexusOrbitalCore({ activeZone, onHoverZone, onSelectZone }) {
+export default function NexusOrbitalCore({
+  activeZone,
+  onHoverZone,
+  onSelectZone,
+  reducedMotion = false,
+}) {
+  const { size } = useThree();
+  const isMobile = size.width < 900;
+  // Offset portal prominently to the right side of the desktop hero
+  const portalOffsetX = isMobile ? 0 : 2.35;
+  const portalOffsetY = isMobile ? -0.35 : 0.15;
+
   return (
     <>
       <color attach="background" args={['#03050a']} />
-      <fog attach="fog" args={['#03050a', 11, 27]} />
+      <fog attach="fog" args={['#03050a', 11, 28]} />
 
-      {/* Studio Procedural Environment for realistic titanium & glass reflections */}
       <Environment resolution={64}>
         <Lightformer
           form="rect"
-          intensity={1.6}
+          intensity={1.8}
           color="#e2e8f0"
-          scale={[10, 2, 1]}
+          scale={[10, 2.5, 1]}
           position={[0, 6, 4]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={2.2}
+          intensity={2.6}
           color="#2563eb"
           scale={[6, 6, 1]}
-          position={[-7, 2, -3]}
+          position={[-7, 2, -2]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={1.8}
+          intensity={2.2}
           color="#22d3ee"
           scale={[5, 4, 1]}
-          position={[7, 1.5, 2]}
+          position={[7, 2, 2]}
           target={[0, 0, 0]}
         />
       </Environment>
 
-      {/* Calibrated Cinematic Lighting */}
-      <ambientLight intensity={0.28} color="#94a3b8" />
-      <directionalLight position={[6, 9, 6]} intensity={1.35} color="#f1f5f9" />
-      <pointLight position={[-6, 2.5, 3]} intensity={2.2} distance={16} color="#2563eb" />
-      <pointLight position={[6, 2, -3]} intensity={1.8} distance={15} color="#22d3ee" />
+      {/* Volumetric Blue & Studio Key Lighting */}
+      <ambientLight intensity={0.25} color="#94a3b8" />
+      <directionalLight
+        position={[5, 9, 6]}
+        intensity={1.55}
+        color="#f1f5f9"
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+      />
+      <pointLight position={[portalOffsetX - 3.5, 2.8, 3.2]} intensity={3.2} distance={16} color="#2563eb" />
+      <pointLight position={[portalOffsetX + 3.2, 1.5, -2.5]} intensity={2.4} distance={15} color="#22d3ee" />
+      <pointLight position={[portalOffsetX, 0.2, 1.4]} intensity={1.6} distance={8} color="#38bdf8" />
 
-      <ArchitecturalHorizon />
-      <CentralOrbitalCore />
+      <group position={[portalOffsetX, portalOffsetY, 0]} scale={isMobile ? 0.78 : 1}>
+        <ArchitecturalFloor />
+        <MonumentalPortalCore reducedMotion={reducedMotion} />
+        <AtmosphericDust count={isMobile ? 42 : 95} reducedMotion={reducedMotion} />
 
-      {NEXUS_PILLARS.map((pillar) => (
-        <OrbitalNode
-          key={pillar.id}
-          pillar={pillar}
-          isActive={activeZone === pillar.id}
-          onHover={(id) => onHoverZone?.(id)}
-          onSelect={(id) => onSelectZone?.(id)}
-        />
-      ))}
+        {NEXUS_PILLARS.map((pillar) => (
+          <GatewayNode
+            key={pillar.id}
+            pillar={pillar}
+            isActive={activeZone === pillar.id}
+            onHover={(id) => onHoverZone?.(id)}
+            onSelect={(id) => onSelectZone?.(id)}
+            reducedMotion={reducedMotion}
+          />
+        ))}
+      </group>
 
-      <CameraRig activeZoneId={activeZone} />
+      <PortalCameraRig
+        activeZoneId={activeZone}
+        portalOffsetX={portalOffsetX}
+        isMobile={isMobile}
+        reducedMotion={reducedMotion}
+      />
     </>
   );
 }

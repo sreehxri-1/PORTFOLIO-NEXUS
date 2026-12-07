@@ -31,6 +31,7 @@ export default function NexusLanding() {
     navigateToSection,
     parkViewMode,
     setParkViewMode,
+    reducedMotion,
   } = usePortfolio();
 
   const { profile } = data;
@@ -41,26 +42,13 @@ export default function NexusLanding() {
     navigateToSection(pillar.sectionId);
   };
 
-  const handleExploreClick = () => {
-    setActiveZone('tech-lab');
-    const dock = document.getElementById('nexus-pillars-dock');
-    if (dock) {
-      dock.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-    if (parkViewMode === '3d') {
-      setParkViewMode('2d');
-    } else {
-      navigateToSection('projects');
-    }
-  };
-
   const show2DFallback = parkViewMode === '2d' || webglUnavailable;
 
   const directory2D = (
     <div
       className="container park-2d-map glass-card"
       role="region"
-      aria-label="NEXUS 2D Dimension Index"
+      aria-label="NEXUS Accessible 2D Dimension Index"
     >
       {NEXUS_PILLARS.map((pillar) => (
         <button
@@ -84,14 +72,15 @@ export default function NexusLanding() {
   );
 
   return (
-    <section id="nexus-hero" className="park-hero" aria-label="NEXUS Interactive 3D Universe">
+    <section id="nexus-hero" className="park-hero" aria-label="NEXUS Portal Experience">
       {!show2DFallback && (
         <div className="park-canvas-wrap" aria-hidden="true">
           <WebGLErrorBoundary fallback={null}>
             <Suspense fallback={null}>
               <Canvas
+                shadows
                 dpr={[1, 1.5]}
-                camera={{ position: [0, 2.8, 10.8], fov: 42 }}
+                camera={{ position: [2.35, 1.4, 8.6], fov: 42 }}
                 gl={{ antialias: true, powerPreference: 'high-performance' }}
                 onCreated={({ gl }) => {
                   if (!gl) setWebglUnavailable(true);
@@ -99,6 +88,7 @@ export default function NexusLanding() {
               >
                 <NexusOrbitalCore
                   activeZone={activeZone}
+                  reducedMotion={reducedMotion}
                   onHoverZone={(id) => setActiveZone(id)}
                   onSelectZone={(id) => {
                     const match = NEXUS_PILLARS.find((p) => p.id === id);
@@ -113,10 +103,10 @@ export default function NexusLanding() {
 
       <div className="park-hero-vignette" />
 
-      {/* Minimalist Editorial Overlay */}
+      {/* Left Editorial Hero + Top-Right Accessibility Toggle */}
       <div className="container park-hero-hud">
         <div className="hero-top-grid">
-          <div className="interactive">
+          <div className="hero-copy-col interactive">
             <span className="hero-badge">
               <span>{profile.park_title || 'SREEHARI LAND // NEXUS'}</span>
             </span>
@@ -125,8 +115,13 @@ export default function NexusLanding() {
               <span>{profile.headline || 'BEYOND THE ORDINARY.'}</span>
             </h1>
 
+            <p className="hero-tagline">
+              {profile.subheadline || 'Technology. Imagination. Creation.'}
+            </p>
+
             <p className="hero-subheadline">
-              {profile.subheadline || 'Welcome to my universe. Technology meets imagination.'}
+              {profile.hero_intro ||
+                'A digital universe where engineering and creative expression come together.'}
             </p>
 
             <div className="hero-cta-row">
@@ -135,14 +130,14 @@ export default function NexusLanding() {
                 className="btn btn-primary hero-cta-enter"
                 onClick={() => navigateToSection('about')}
               >
-                ENTER <ArrowRight size={16} />
+                ENTER NEXUS <ArrowRight size={16} />
               </button>
               <button
                 type="button"
                 className="btn btn-secondary hero-cta-explore"
-                onClick={handleExploreClick}
+                onClick={() => navigateToSection('projects')}
               >
-                <Compass size={16} /> EXPLORE
+                <Compass size={16} /> EXPLORE MY WORK
               </button>
             </div>
           </div>
@@ -151,34 +146,40 @@ export default function NexusLanding() {
             <button
               type="button"
               className="btn btn-secondary"
-              style={{ padding: '0.52rem 1rem', fontSize: '0.8rem' }}
+              style={{ padding: '0.48rem 0.95rem', fontSize: '0.78rem' }}
               onClick={() => setParkViewMode(parkViewMode === '3d' ? '2d' : '3d')}
               aria-pressed={show2DFallback}
             >
               {show2DFallback ? (
                 <>
-                  <Layers size={15} /> Launch 3D Core
+                  <Layers size={14} /> 3D Portal View
                 </>
               ) : (
                 <>
-                  <Eye size={15} /> Accessible 2D Index
+                  <Eye size={14} /> 2D Index
                 </>
               )}
             </button>
-            <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-              {show2DFallback
-                ? 'Accessible Spatial Index'
-                : 'Drag to orbit • Select orbital node'}
-            </span>
+            {!show2DFallback && (
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  color: 'var(--text-muted)',
+                  fontFamily: 'var(--font-mono)',
+                }}
+              >
+                Drag to orbit • Click gateway node
+              </span>
+            )}
           </div>
         </div>
       </div>
 
       {show2DFallback && directory2D}
 
-      {/* Bottom Four-Pillar Spatial Navigation Dock */}
+      {/* Bottom Four-Gateway Spatial Dock */}
       <div id="nexus-pillars-dock" className="container park-bottom-dock">
-        <div className="nexus-pillar-rail" role="navigation" aria-label="NEXUS Core Dimensions">
+        <div className="nexus-pillar-rail" role="navigation" aria-label="NEXUS Orbital Gateways">
           {NEXUS_PILLARS.map((pillar) => (
             <button
               key={pillar.id}

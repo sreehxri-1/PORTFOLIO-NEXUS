@@ -1,7 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { SEED_PORTFOLIO_DATA } from '../data/seedData';
 
-const DEMO_STORAGE_KEY = 'sreehari_land_demo_store_v1';
+const DEMO_STORAGE_KEY = 'sreehari_land_nexus_store_v2';
 const IS_LOCAL_DEV = import.meta.env.DEV;
 
 function assertLocalDevDemoAllowed() {
