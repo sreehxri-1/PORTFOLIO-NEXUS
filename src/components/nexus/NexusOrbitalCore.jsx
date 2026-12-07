@@ -58,8 +58,8 @@ function PortalCameraRig({ activeZoneId, portalOffsetX, isMobile, reducedMotion 
       maxDistance={16}
       maxPolarAngle={Math.PI / 2.04}
       minPolarAngle={Math.PI / 4.2}
-      autoRotate={!reducedMotion}
-      autoRotateSpeed={0.85}
+      autoRotate={true}
+      autoRotateSpeed={reducedMotion ? 0.45 : 1.35}
       onStart={() => {
         userInteracting.current = true;
         introProgress.current = 1;
@@ -83,9 +83,10 @@ function AtmosphericDust({ count = 90, reducedMotion }) {
     return arr;
   }, [count]);
 
-  useFrame(({ clock }) => {
-    if (pointsRef.current && !reducedMotion) {
-      pointsRef.current.rotation.y = clock.getElapsedTime() * 0.025;
+  useFrame((_, delta) => {
+    const step = Math.min(delta, 0.05) * (reducedMotion ? 0.45 : 1);
+    if (pointsRef.current) {
+      pointsRef.current.rotation.y += step * 0.05;
     }
   });
 
@@ -156,11 +157,12 @@ function PortalIdentityHologram({ imageUrl, reducedMotion }) {
   }, [imageUrl]);
 
   useFrame(({ clock }, delta) => {
-    if (holderRef.current && !reducedMotion) {
+    const step = Math.min(delta, 0.05) * (reducedMotion ? 0.45 : 1);
+    if (holderRef.current) {
       const t = clock.getElapsedTime();
-      holderRef.current.position.y = Math.sin(t * 1.2) * 0.08;
+      holderRef.current.position.y = Math.sin(t * 1.4) * 0.08;
       // Continuous smooth 360-degree rotary showcase spin
-      holderRef.current.rotation.y += delta * 0.72;
+      holderRef.current.rotation.y += step * 0.85;
     }
   });
 
@@ -189,6 +191,7 @@ function PortalIdentityHologram({ imageUrl, reducedMotion }) {
 }
 
 function MonumentalPortalCore({ avatarUrl, reducedMotion }) {
+  const portalSpinRef = useRef();
   const outerRingRef = useRef();
   const midRingRef = useRef();
   const innerRingRef = useRef();
@@ -198,33 +201,38 @@ function MonumentalPortalCore({ avatarUrl, reducedMotion }) {
   const radialFins = useMemo(() => Array.from({ length: 12 }, (_, idx) => (idx / 12) * Math.PI * 2), []);
 
   useFrame(({ clock }, delta) => {
-    if (reducedMotion) return;
+    const step = Math.min(delta, 0.05) * (reducedMotion ? 0.45 : 1);
     const t = clock.getElapsedTime();
 
+    if (portalSpinRef.current) {
+      portalSpinRef.current.rotation.y += step * 0.22;
+    }
     if (outerRingRef.current) {
-      outerRingRef.current.rotation.z += delta * 0.24;
+      outerRingRef.current.rotation.z += step * 0.35;
+      outerRingRef.current.rotation.y = Math.sin(t * 0.4) * 0.22;
     }
     if (midRingRef.current) {
-      midRingRef.current.rotation.y += delta * 0.52;
-      midRingRef.current.rotation.x = Math.PI * 0.34 + Math.sin(t * 0.45) * 0.14;
+      midRingRef.current.rotation.y += step * 0.72;
+      midRingRef.current.rotation.x = Math.PI * 0.34 + Math.sin(t * 0.55) * 0.22;
     }
     if (innerRingRef.current) {
-      innerRingRef.current.rotation.x -= delta * 0.44;
-      innerRingRef.current.rotation.z += delta * 0.32;
+      innerRingRef.current.rotation.x -= step * 0.62;
+      innerRingRef.current.rotation.z += step * 0.46;
     }
     if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 0.35;
-      coreRef.current.rotation.x = Math.sin(t * 0.45) * 0.18;
+      coreRef.current.rotation.y += step * 0.48;
+      coreRef.current.rotation.x = Math.sin(t * 0.5) * 0.2;
     }
     if (energyArcRef.current) {
-      energyArcRef.current.rotation.z -= delta * 0.38;
+      energyArcRef.current.rotation.z -= step * 0.52;
     }
   });
 
   return (
     <group position={[0, 0.25, 0]}>
-      {/* Primary Monumental Portal Aperture Ring */}
-      <group ref={outerRingRef}>
+      {/* Primary Monumental Portal Aperture Ring (rotates continuously in 3D) */}
+      <group ref={portalSpinRef}>
+        <group ref={outerRingRef}>
         <mesh castShadow receiveShadow>
           <torusGeometry args={[2.85, 0.14, 24, 96]} />
           <meshStandardMaterial color="#1e293b" metalness={0.92} roughness={0.22} />
@@ -288,6 +296,7 @@ function MonumentalPortalCore({ avatarUrl, reducedMotion }) {
           emissiveIntensity={0.8}
         />
       </mesh>
+      </group>
 
       {/* Central Optical Glass Containment Shell (subtle low-opacity rim so orbit portrait stays vivid) */}
       <mesh renderOrder={4}>
@@ -369,8 +378,9 @@ function GatewayNode({ pillar, isActive, onHover, onSelect, reducedMotion }) {
   const target = useMemo(() => new THREE.Vector3(...pillar.position), [pillar.position]);
 
   useFrame(({ clock }, delta) => {
-    if (ringRef.current && !reducedMotion) {
-      ringRef.current.rotation.z += delta * 0.45;
+    const step = Math.min(delta, 0.05) * (reducedMotion ? 0.45 : 1);
+    if (ringRef.current) {
+      ringRef.current.rotation.z += step * 0.55;
       ringRef.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.55) * 0.22 + 1.1;
     }
   });
@@ -542,8 +552,9 @@ export default function NexusOrbitalCore({
   const portalOffsetY = isMobile ? -0.35 : 0.15;
 
   useFrame((_, delta) => {
-    if (nodesOrbitRef.current && !reducedMotion) {
-      nodesOrbitRef.current.rotation.y += delta * 0.14;
+    const step = Math.min(delta, 0.05) * (reducedMotion ? 0.45 : 1);
+    if (nodesOrbitRef.current) {
+      nodesOrbitRef.current.rotation.y += step * 0.26;
     }
   });
 
