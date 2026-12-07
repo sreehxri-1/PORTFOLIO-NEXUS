@@ -539,7 +539,7 @@ function ArchitecturalFloor() {
 
 export default function NexusOrbitalCore({
   activeZone,
-  avatarUrl = '/sreehari-profile.jpg',
+  avatarUrl = `${import.meta.env.BASE_URL}sreehari-profile.jpg`,
   onHoverZone,
   onSelectZone,
   reducedMotion = false,

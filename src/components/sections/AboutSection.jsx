@@ -18,7 +18,7 @@ export default function AboutSection() {
   const { data } = usePortfolio();
   const { profile, skills } = data;
   const initials = getInitials(profile.full_name);
-  const resolvedAvatar = profile.avatar_url || '/sreehari-profile.jpg';
+  const resolvedAvatar = profile.avatar_url || `${import.meta.env.BASE_URL}sreehari-profile.jpg`;
   const focusTags = Array.from(new Set((skills || []).map((s) => s.category).filter(Boolean)));
 
   return (

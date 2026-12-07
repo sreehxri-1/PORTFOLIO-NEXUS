@@ -89,7 +89,7 @@ export default function NexusLanding() {
                 <NexusOrbitalCore
                   activeZone={activeZone}
                   reducedMotion={reducedMotion}
-                  avatarUrl={profile.orbit_avatar_url || '/sreehari-profile.jpg'}
+                  avatarUrl={profile.orbit_avatar_url || `${import.meta.env.BASE_URL}sreehari-profile.jpg`}
                   onHoverZone={(id) => setActiveZone(id)}
                   onSelectZone={(id) => {
                     const match = NEXUS_PILLARS.find((p) => p.id === id);

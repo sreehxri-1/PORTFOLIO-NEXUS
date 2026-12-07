@@ -8,7 +8,7 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 export default function App() {
   return (
     <PortfolioProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Suspense
           fallback={
             <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
