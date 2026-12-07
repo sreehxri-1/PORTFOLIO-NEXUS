@@ -14,14 +14,23 @@ import {
 } from '../services/portfolioService';
 
 const PortfolioContext = createContext(null);
+const IS_LOCAL_DEV = import.meta.env.DEV;
 
 export function PortfolioProvider({ children }) {
   const [data, setData] = useState(SEED_PORTFOLIO_DATA);
   const [loading, setLoading] = useState(true);
+  const [backendError, setBackendError] = useState('');
   const [dataMode, setDataMode] = useState(isSupabaseConfigured ? 'supabase' : 'demo');
   const [session, setSession] = useState(null);
-  const [demoAdminSignedIn, setDemoAdminSignedIn] = useState(false);
-  const [activeZone, setActiveZone] = useState('about');
+  const [demoAdminSignedIn, setDemoAdminSignedIn] = useState(() => {
+    if (!IS_LOCAL_DEV || isSupabaseConfigured) return false;
+    try {
+      return sessionStorage.getItem('nexus_local_admin_auth') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [activeZone, setActiveZone] = useState('tech-lab');
   const [selectedProjectSlug, setSelectedProjectSlug] = useState(null);
   const [parkViewMode, setParkViewMode] = useState(() => {
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -32,10 +41,20 @@ export function PortfolioProvider({ children }) {
 
   const refreshData = useCallback(async (includeMessages = false) => {
     setLoading(true);
-    const result = await fetchAllPortfolioData(includeMessages);
-    setData(result.data);
-    setDataMode(result.mode);
-    setLoading(false);
+    setBackendError('');
+    try {
+      const result = await fetchAllPortfolioData(includeMessages);
+      setData(result.data);
+      setDataMode(result.mode);
+      if (result.error) {
+        setBackendError(result.error);
+      }
+    } catch (err) {
+      setDataMode('error');
+      setBackendError(err.message || 'Failed to load portfolio data from Supabase.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -79,19 +98,44 @@ export function PortfolioProvider({ children }) {
     }
   }, []);
 
-  const signInAdmin = useCallback(async (email, password) => {
+  const signInAdmin = useCallback(async (usernameOrEmail, password) => {
+    const cleanIdentity = String(usernameOrEmail || '').trim();
+    const cleanPass = String(password || '');
+
     if (!isSupabaseConfigured || !supabase) {
+      if (!IS_LOCAL_DEV) {
+        throw new Error(
+          'Production admin access requires Supabase Auth. Local demo authentication is disabled in production.'
+        );
+      }
+      if (cleanIdentity !== 'admin' || cleanPass !== '1717') {
+        throw new Error('Invalid local development credentials.');
+      }
+      try {
+        sessionStorage.setItem('nexus_local_admin_auth', 'true');
+      } catch {
+        // Ignore storage errors
+      }
       setDemoAdminSignedIn(true);
       await refreshData(true);
       return { demo: true };
     }
-    const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
+
+    const { data: authData, error } = await supabase.auth.signInWithPassword({
+      email: cleanIdentity,
+      password: cleanPass,
+    });
     if (error) throw error;
     return authData;
   }, [refreshData]);
 
   const signOutAdmin = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) {
+      try {
+        sessionStorage.removeItem('nexus_local_admin_auth');
+      } catch {
+        // Ignore storage errors
+      }
       setDemoAdminSignedIn(false);
       return;
     }
@@ -165,15 +209,19 @@ export function PortfolioProvider({ children }) {
     setData(fresh);
   }, []);
 
-  const isAuthenticated = isSupabaseConfigured ? Boolean(session) : demoAdminSignedIn;
+  const isAuthenticated = isSupabaseConfigured
+    ? Boolean(session)
+    : Boolean(IS_LOCAL_DEV && demoAdminSignedIn);
 
   return (
     <PortfolioContext.Provider
       value={{
         data,
         loading,
+        backendError,
         dataMode,
         isSupabaseConfigured,
+        isLocalDev: IS_LOCAL_DEV,
         session,
         isAuthenticated,
         activeZone,

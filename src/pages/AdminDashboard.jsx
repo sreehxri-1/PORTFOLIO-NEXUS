@@ -157,6 +157,7 @@ export default function AdminDashboard() {
     data,
     dataMode,
     isSupabaseConfigured,
+    isLocalDev,
     isAuthenticated,
     signInAdmin,
     signOutAdmin,
@@ -189,6 +190,8 @@ export default function AdminDashboard() {
   };
 
   if (!isAuthenticated) {
+    const productionUnconfigured = !isSupabaseConfigured && !isLocalDev;
+
     return (
       <div
         style={{
@@ -200,44 +203,68 @@ export default function AdminDashboard() {
       >
         <div className="glass-card" style={{ width: 'min(100%, 440px)', padding: '2rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.75rem' }}>
-            <Lock size={22} color="#f4b942" />
+            <Lock size={22} color="#38bdf8" />
             <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.5rem' }}>
-              SREEHARI LAND CMS
+              NEXUS // ADMIN CMS
             </h1>
           </div>
 
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginTop: 0 }}>
-            {isSupabaseConfigured
-              ? 'Sign in with your Supabase Admin credentials to manage portfolio content.'
-              : 'Supabase keys are not configured yet. Enter Demo CMS mode to test all editing features locally in your browser.'}
-          </p>
-
-          {authError && (
-            <div
-              role="alert"
-              style={{
-                padding: '0.75rem',
-                borderRadius: '10px',
-                background: 'rgba(255,92,138,0.14)',
-                border: '1px solid rgba(255,92,138,0.4)',
-                color: '#ff9ebb',
-                marginBottom: '1rem',
-                fontSize: '0.88rem',
-              }}
-            >
-              {authError}
+          {productionUnconfigured ? (
+            <div style={{ display: 'grid', gap: '1rem' }}>
+              <div
+                role="alert"
+                style={{
+                  padding: '0.85rem 1rem',
+                  borderRadius: '10px',
+                  background: 'rgba(244,63,94,0.14)',
+                  border: '1px solid rgba(244,63,94,0.4)',
+                  color: '#fecdd3',
+                  fontSize: '0.9rem',
+                }}
+              >
+                Production admin authentication requires Supabase Auth (`VITE_SUPABASE_URL` and
+                `VITE_SUPABASE_ANON_KEY`). Local demo login is disabled in production builds.
+              </div>
+              <Link to="/" className="btn btn-secondary">
+                <ArrowLeft size={16} /> Back to NEXUS Universe
+              </Link>
             </div>
-          )}
+          ) : (
+            <>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginTop: 0 }}>
+                {isSupabaseConfigured
+                  ? 'Sign in with your Supabase Auth administrator email and password.'
+                  : 'Local Development Mode: sign in with username "admin" and password "1717" (disabled in production).'}
+              </p>
 
-          <form onSubmit={handleLogin} style={{ display: 'grid', gap: '0.95rem' }}>
-            {isSupabaseConfigured && (
-              <>
+              {authError && (
+                <div
+                  role="alert"
+                  style={{
+                    padding: '0.75rem',
+                    borderRadius: '10px',
+                    background: 'rgba(244,63,94,0.14)',
+                    border: '1px solid rgba(244,63,94,0.4)',
+                    color: '#fecdd3',
+                    marginBottom: '1rem',
+                    fontSize: '0.88rem',
+                  }}
+                >
+                  {authError}
+                </div>
+              )}
+
+              <form onSubmit={handleLogin} style={{ display: 'grid', gap: '0.95rem' }}>
                 <div className="field">
-                  <label htmlFor="admin-email">Admin Email</label>
+                  <label htmlFor="admin-email">
+                    {isSupabaseConfigured ? 'Admin Email' : 'Local Dev Username'}
+                  </label>
                   <input
                     id="admin-email"
                     className="input"
-                    type="email"
+                    type={isSupabaseConfigured ? 'email' : 'text'}
+                    autoComplete={isSupabaseConfigured ? 'email' : 'username'}
+                    placeholder={isSupabaseConfigured ? 'admin@yourdomain.com' : 'admin'}
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -249,26 +276,24 @@ export default function AdminDashboard() {
                     id="admin-password"
                     className="input"
                     type="password"
+                    autoComplete="current-password"
+                    placeholder="••••"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
-              </>
-            )}
 
-            <button type="submit" className="btn btn-primary" disabled={signingIn}>
-              {signingIn
-                ? 'Signing In...'
-                : isSupabaseConfigured
-                  ? 'Sign In to CMS'
-                  : 'Enter Demo CMS Dashboard'}
-            </button>
+                <button type="submit" className="btn btn-primary" disabled={signingIn}>
+                  {signingIn ? 'Authenticating...' : 'Sign In to CMS'}
+                </button>
 
-            <Link to="/" className="btn btn-secondary">
-              <ArrowLeft size={16} /> Back to Park Portfolio
-            </Link>
-          </form>
+                <Link to="/" className="btn btn-secondary">
+                  <ArrowLeft size={16} /> Back to NEXUS Universe
+                </Link>
+              </form>
+            </>
+          )}
         </div>
       </div>
     );

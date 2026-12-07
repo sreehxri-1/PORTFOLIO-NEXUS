@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import CinematicLoader from '../components/CinematicLoader';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
-import ParkLanding from '../components/park/ParkLanding';
+import NexusLanding from '../components/nexus/NexusLanding';
 import AboutSection from '../components/sections/AboutSection';
 import EducationExperienceSection from '../components/sections/EducationExperienceSection';
 import SkillsSection from '../components/sections/SkillsSection';
@@ -13,16 +14,13 @@ import ConnectSection from '../components/sections/ConnectSection';
 import { usePortfolio } from '../context/PortfolioContext';
 
 export default function HomePage() {
-  const { data } = usePortfolio();
+  const { backendError, dataMode, refreshData } = usePortfolio();
   const [loaderDone, setLoaderDone] = useState(false);
 
   return (
     <>
       {!loaderDone && (
-        <CinematicLoader
-          parkTitle={data.profile.park_title || 'SREEHARI LAND'}
-          onComplete={() => setLoaderDone(true)}
-        />
+        <CinematicLoader brandTitle="NEXUS" onComplete={() => setLoaderDone(true)} />
       )}
 
       <a href="#main-content" className="skip-link">
@@ -32,14 +30,53 @@ export default function HomePage() {
       <Navbar />
 
       <main id="main-content">
-        <ParkLanding />
+        <NexusLanding />
+
+        {backendError && (
+          <div className="container" style={{ paddingTop: '1.5rem' }}>
+            <div className="system-banner" role="alert">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <AlertTriangle size={18} />
+                <span>
+                  {dataMode === 'unconfigured'
+                    ? backendError
+                    : `Live database error: ${backendError}`}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ padding: '0.45rem 0.9rem', fontSize: '0.8rem' }}
+                onClick={() => refreshData(false)}
+              >
+                <RefreshCw size={14} /> Retry
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Identity Anchor */}
         <AboutSection />
-        <EducationExperienceSection />
-        <SkillsSection />
-        <ProjectsSection />
+
+        {/* Pillar 01: Tech Lab */}
+        <div id="tech-lab">
+          <ProjectsSection />
+          <SkillsSection />
+        </div>
+
+        {/* Pillar 02: Creative Dimension */}
         <CreativeSections />
-        <CertificatesSection />
-        <ConnectSection />
+
+        {/* Pillar 03: Achievements */}
+        <div id="achievements">
+          <EducationExperienceSection />
+          <CertificatesSection />
+        </div>
+
+        {/* Pillar 04: Connection */}
+        <div id="connection">
+          <ConnectSection />
+        </div>
       </main>
 
       <Footer />

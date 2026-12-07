@@ -1,46 +1,53 @@
 :root {
-  /* Core Palette — Twilight Architectural Carnival */
-  --bg-void: #070913;
-  --bg-deep: #0b1020;
-  --bg-surface: rgba(16, 22, 42, 0.78);
-  --bg-surface-solid: #11182e;
-  --bg-elevated: rgba(24, 33, 62, 0.85);
-  --bg-glass: rgba(13, 18, 36, 0.65);
+  /* Core Palette — NEXUS Cinematic Digital Universe */
+  --bg-void: #03050a;
+  --bg-deep: #060b16;
+  --bg-navy: #0a1326;
+  --bg-surface: rgba(8, 14, 29, 0.72);
+  --bg-surface-solid: #091021;
+  --bg-elevated: rgba(13, 22, 44, 0.82);
+  --bg-glass: rgba(7, 12, 26, 0.62);
 
   /* Text Hierarchy */
-  --text-primary: #f6f7fb;
-  --text-secondary: #b7c0d8;
-  --text-muted: #7d89a8;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 
-  /* Park Accent Lights */
-  --accent-gold: #f4b942;
-  --accent-gold-soft: rgba(244, 185, 66, 0.16);
-  --accent-cyan: #38d9f5;
-  --accent-cyan-soft: rgba(56, 217, 245, 0.14);
-  --accent-rose: #ff5c8a;
-  --accent-violet: #a78bfa;
-  --accent-emerald: #34d399;
+  /* NEXUS Lighting Accents — Electric Blue & Precision Cyan */
+  --accent-blue: #2563eb;
+  --accent-blue-bright: #3b82f6;
+  --accent-blue-soft: rgba(37, 99, 235, 0.14);
+  --accent-cyan: #22d3ee;
+  --accent-cyan-bright: #38bdf8;
+  --accent-cyan-soft: rgba(34, 211, 238, 0.12);
 
-  /* Borders & Glows */
-  --border-subtle: rgba(183, 192, 216, 0.14);
-  --border-strong: rgba(244, 185, 66, 0.36);
-  --shadow-card: 0 18px 48px rgba(3, 6, 18, 0.55);
-  --shadow-glow-gold: 0 0 36px rgba(244, 185, 66, 0.2);
+  /* Semantic Accents (Subtle & Disciplined) */
+  --accent-gold: #38bdf8;
+  --accent-gold-soft: rgba(56, 189, 248, 0.12);
+  --accent-rose: #f43f5e;
+  --accent-violet: #60a5fa;
+  --accent-emerald: #10b981;
+
+  /* Borders & Atmospheric Shadows */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(56, 189, 248, 0.34);
+  --shadow-card: 0 24px 64px rgba(0, 0, 0, 0.65);
+  --shadow-glow-cyan: 0 0 32px rgba(34, 211, 238, 0.16);
 
   /* Typography */
   --font-display: 'Syne', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Layout & Radii */
-  --max-width: 1220px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --max-width: 1240px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
   --radius-pill: 999px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --transition-fast: 180ms var(--ease-out);
-  --transition-med: 320ms var(--ease-out);
+  --transition-med: 340ms var(--ease-out);
 }

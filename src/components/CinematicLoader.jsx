@@ -1,18 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
 
-export default function CinematicLoader({ onComplete, parkTitle = 'SREEHARI LAND' }) {
+const CALIBRATION_PHASES = [
+  'Initializing NEXUS spatial environment...',
+  'Aligning orbital geometry & lighting rigs...',
+  'Synchronizing engineering & creative modules...',
+  'Universe ready.',
+];
+
+export default function CinematicLoader({ onComplete, brandTitle = 'NEXUS' }) {
   const [progress, setProgress] = useState(0);
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [dismissed, setDismissed] = useState(false);
-
-  const phases = [
-    'Illuminating the Grand Gateway...',
-    'Calibrating the Skywheel Observatory...',
-    'Tuning Starlight Amphitheater acoustics...',
-    'Opening Park Gates...',
-  ];
 
   useEffect(() => {
     const prefersReduced =
@@ -21,22 +20,24 @@ export default function CinematicLoader({ onComplete, parkTitle = 'SREEHARI LAND
 
     if (prefersReduced) {
       setProgress(100);
-      const t = setTimeout(() => {
+      const timer = setTimeout(() => {
         setDismissed(true);
         onComplete?.();
-      }, 350);
-      return () => clearTimeout(t);
+      }, 280);
+      return () => clearTimeout(timer);
     }
 
     const start = performance.now();
-    const duration = 1750;
+    const duration = 1650;
     let frameId;
 
     const tick = (now) => {
       const elapsed = now - start;
       const pct = Math.min(100, Math.round((elapsed / duration) * 100));
       setProgress(pct);
-      setPhaseIndex(Math.min(phases.length - 1, Math.floor((pct / 100) * phases.length)));
+      setPhaseIndex(
+        Math.min(CALIBRATION_PHASES.length - 1, Math.floor((pct / 100) * CALIBRATION_PHASES.length))
+      );
 
       if (pct < 100) {
         frameId = requestAnimationFrame(tick);
@@ -44,7 +45,7 @@ export default function CinematicLoader({ onComplete, parkTitle = 'SREEHARI LAND
         setTimeout(() => {
           setDismissed(true);
           onComplete?.();
-        }, 280);
+        }, 260);
       }
     };
 
@@ -64,49 +65,52 @@ export default function CinematicLoader({ onComplete, parkTitle = 'SREEHARI LAND
           className="loader-overlay"
           role="status"
           aria-live="polite"
-          aria-label="Loading SREEHARI LAND"
+          aria-label="Loading SREEHARI LAND NEXUS"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.03 }}
+          exit={{ opacity: 0, scale: 1.02 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="loader-stage">
             <motion.div
-              className="loader-crest"
-              initial={{ scale: 0.85, opacity: 0 }}
+              className="loader-reticle"
+              initial={{ scale: 0.88, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.45 }}
             >
-              <div className="loader-wheel-ring" />
-              <Sparkles size={34} color="#f4b942" />
+              <div className="loader-ring-outer" />
+              <div className="loader-ring-inner" />
+              <div className="loader-core-dot" />
             </motion.div>
 
             <div>
+              <div className="loader-eyebrow">SREEHARI LAND</div>
               <motion.h1
                 className="loader-title"
-                initial={{ y: 14, opacity: 0 }}
+                initial={{ y: 12, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.12, duration: 0.55 }}
+                transition={{ delay: 0.1, duration: 0.5 }}
               >
-                {parkTitle}
+                {brandTitle}
               </motion.h1>
-              <p className="loader-subtitle">{phases[phaseIndex]}</p>
+              <p className="loader-subtitle">{CALIBRATION_PHASES[phaseIndex]}</p>
             </div>
 
             <div className="loader-track" aria-hidden="true">
-              <motion.div
-                className="loader-fill"
-                style={{ width: `${progress}%` }}
-                transition={{ ease: 'linear' }}
-              />
+              <div className="loader-fill" style={{ width: `${progress}%` }} />
             </div>
 
             <div className="loader-meta">
-              <span>Architectural Portfolio Experience</span>
+              <span>DIGITAL UNIVERSE // V2.0</span>
               <span>{progress}%</span>
             </div>
 
-            <button type="button" className="btn btn-secondary" onClick={handleSkip}>
-              Enter Park Immediately
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ padding: '0.55rem 1.2rem', fontSize: '0.8rem' }}
+              onClick={handleSkip}
+            >
+              Skip Sequence
             </button>
           </div>
         </motion.div>
