@@ -390,7 +390,7 @@ export default function AdminDashboard() {
             <div>
               <h2 style={{ margin: 0, fontFamily: 'var(--font-display)' }}>Contact Inbox</h2>
               <p style={{ margin: '0.25rem 0 0', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                Visitor dispatches submitted via the Ticket Booth contact form.
+                Visitor dispatches submitted via the Connection contact form.
               </p>
             </div>
 
