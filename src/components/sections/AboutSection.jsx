@@ -3,10 +3,23 @@ import { motion } from 'framer-motion';
 import { MapPin, Mail, Compass } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 
+function getInitials(name) {
+  const parts = String(name || 'SREEHARI J P')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return (parts[0] || 'SJ').slice(0, 2).toUpperCase();
+}
+
 export default function AboutSection() {
   const { data } = usePortfolio();
-  const { profile } = data;
-  const initials = (profile.full_name || 'S').slice(0, 2).toUpperCase();
+  const { profile, skills } = data;
+  const initials = getInitials(profile.full_name);
+  const resolvedAvatar = profile.avatar_url || '/sreehari-profile.jpg';
+  const focusTags = Array.from(new Set((skills || []).map((s) => s.category).filter(Boolean)));
 
   return (
     <section id="about" className="section-block">
@@ -18,7 +31,7 @@ export default function AboutSection() {
           <h2 className="section-title">
             About <span>{profile.full_name}</span>
           </h2>
-          <p className="section-lead">{profile.availability}</p>
+          {profile.availability && <p className="section-lead">{profile.availability}</p>}
         </div>
 
         <div className="about-grid">
@@ -30,9 +43,9 @@ export default function AboutSection() {
             transition={{ duration: 0.45 }}
           >
             <div className="about-profile-row">
-              <div className="avatar-frame" aria-hidden={!profile.avatar_url}>
-                {profile.avatar_url ? (
-                  <img src={profile.avatar_url} alt={profile.full_name} />
+              <div className="avatar-frame" aria-hidden={!resolvedAvatar}>
+                {resolvedAvatar ? (
+                  <img src={resolvedAvatar} alt={profile.full_name} />
                 ) : (
                   initials
                 )}
@@ -72,12 +85,15 @@ export default function AboutSection() {
               {profile.bio}
             </p>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <span className="tag-pill">Full-Stack Architecture</span>
-              <span className="tag-pill">3D Web Engineering</span>
-              <span className="tag-pill">Vocal Music &amp; Sound</span>
-              <span className="tag-pill">Filmmaking &amp; Design</span>
-            </div>
+            {focusTags.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                {focusTags.map((tag) => (
+                  <span key={tag} className="tag-pill">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
           </motion.article>
 
           <div className="highlights-grid">

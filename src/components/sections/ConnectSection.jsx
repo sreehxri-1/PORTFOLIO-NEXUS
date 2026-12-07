@@ -4,6 +4,7 @@ import { usePortfolio } from '../../context/PortfolioContext';
 
 function buildFallbackResumeHtml(data) {
   const { profile, education, experiences, skills, projects, certificates } = data;
+  const metaLine = [profile.headline, profile.location, profile.email].filter(Boolean).join(' • ');
   return `<!doctype html>
 <html>
 <head>
@@ -21,45 +22,53 @@ function buildFallbackResumeHtml(data) {
 </head>
 <body>
   <h1>${profile.full_name}</h1>
-  <div class="meta">${profile.headline} • ${profile.location} • ${profile.email}</div>
-  <p>${profile.bio}</p>
+  <div class="meta">${metaLine}</div>
+  <p>${profile.bio || ''}</p>
 
   <h2>Experience</h2>
   ${experiences
-    .map(
-      (e) => `<div class="item">
-      <div class="row"><span>${e.role} — ${e.company}</span><span>${e.start_date} – ${e.end_date}</span></div>
-      <p style="margin:4px 0;">${e.summary}</p>
+    .map((e) => {
+      const period = [e.start_date, e.end_date].filter(Boolean).join(' – ');
+      return `<div class="item">
+      <div class="row"><span>${e.role} — ${e.company}</span><span>${period}</span></div>
+      <p style="margin:4px 0;">${e.summary || ''}</p>
       <ul>${(e.achievements || []).map((a) => `<li>${a}</li>`).join('')}</ul>
-    </div>`
-    )
+    </div>`;
+    })
     .join('')}
 
   <h2>Projects</h2>
   ${projects
     .map(
       (p) => `<div class="item">
-      <div class="row"><span>${p.title}</span><span>${p.category}</span></div>
-      <p style="margin:4px 0;">${p.summary} ${p.outcome_metrics || ''}</p>
+      <div class="row"><span>${p.title}</span><span>${p.category || ''}</span></div>
+      <p style="margin:4px 0;">${p.summary || ''} ${p.outcome_metrics || ''}</p>
     </div>`
     )
     .join('')}
 
   <h2>Education</h2>
   ${education
-    .map(
-      (ed) => `<div class="item">
-      <div class="row"><span>${ed.degree} — ${ed.institution}</span><span>${ed.start_year} – ${ed.end_year}</span></div>
+    .map((ed) => {
+      const period = [ed.start_year, ed.end_year].filter(Boolean).join(' – ');
+      const locationOrPeriod = period || ed.location || '';
+      return `<div class="item">
+      <div class="row"><span>${ed.degree} — ${ed.institution}</span><span>${locationOrPeriod}</span></div>
       <div>${ed.grade || ''}</div>
-    </div>`
-    )
+    </div>`;
+    })
     .join('')}
 
-  <h2>Technical Skills</h2>
+  <h2>Capabilities</h2>
   <p>${skills.map((s) => s.name).join(' • ')}</p>
 
-  <h2>Certificates & Achievements</h2>
-  <ul>${certificates.map((c) => `<li><strong>${c.title}</strong> — ${c.issuer} (${c.issue_date})</li>`).join('')}</ul>
+  <h2>Achievements & Archive</h2>
+  <ul>${certificates
+    .map((c) => {
+      const dateStr = c.issue_date ? ` (${c.issue_date})` : '';
+      return `<li><strong>${c.title}</strong>${c.issuer ? ` — ${c.issuer}` : ''}${dateStr}</li>`;
+    })
+    .join('')}</ul>
 </body>
 </html>`;
 }
@@ -83,7 +92,7 @@ export default function ConnectSection() {
     if (profile.resume_url) {
       const link = document.createElement('a');
       link.href = profile.resume_url;
-      link.download = profile.resume_filename || 'Sreehari_Resume.pdf';
+      link.download = profile.resume_filename || 'Sreehari_JP_Resume.pdf';
       link.target = '_blank';
       link.rel = 'noreferrer';
       document.body.appendChild(link);
@@ -168,7 +177,7 @@ export default function ConnectSection() {
               <div>
                 <h3 style={{ margin: 0, fontFamily: 'var(--font-display)' }}>Curriculum Vitae</h3>
                 <div style={{ fontSize: '0.82rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-                  {profile.resume_filename || 'Sreehari_Resume.pdf'}
+                  {profile.resume_filename || 'Resume PDF pending upload'}
                 </div>
               </div>
             </div>
@@ -263,7 +272,7 @@ export default function ConnectSection() {
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Alex Mercer"
+                  placeholder="Your full name"
                 />
               </div>
 
@@ -276,7 +285,7 @@ export default function ConnectSection() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="alex@company.com"
+                  placeholder="you@example.com"
                 />
               </div>
 
@@ -289,9 +298,10 @@ export default function ConnectSection() {
                   onChange={(e) => setForm({ ...form, inquiry_type: e.target.value })}
                 >
                   <option>Software Engineering Role</option>
-                  <option>3D Web / Creative Tech</option>
+                  <option>Data Science &amp; Machine Learning</option>
+                  <option>Full-Stack Web Development</option>
+                  <option>Music / Chenda Performance</option>
                   <option>Filmmaking / Video Editing</option>
-                  <option>Music / Vocal Collaboration</option>
                   <option>Graphic Design</option>
                   <option>General</option>
                 </select>

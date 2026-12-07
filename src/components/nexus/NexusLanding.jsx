@@ -2,7 +2,7 @@ import React, { Component, Suspense, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ArrowRight, Compass, Eye, Layers } from 'lucide-react';
 import NexusOrbitalCore from './NexusOrbitalCore';
-import { NEXUS_PILLARS } from '../../data/seedData';
+import { NEXUS_PILLARS } from '../../data/portfolioData';
 import { usePortfolio } from '../../context/PortfolioContext';
 
 class WebGLErrorBoundary extends Component {
@@ -89,6 +89,7 @@ export default function NexusLanding() {
                 <NexusOrbitalCore
                   activeZone={activeZone}
                   reducedMotion={reducedMotion}
+                  avatarUrl={profile.orbit_avatar_url || '/sreehari-profile.jpg'}
                   onHoverZone={(id) => setActiveZone(id)}
                   onSelectZone={(id) => {
                     const match = NEXUS_PILLARS.find((p) => p.id === id);
@@ -108,7 +109,7 @@ export default function NexusLanding() {
         <div className="hero-top-grid">
           <div className="hero-copy-col interactive">
             <span className="hero-badge">
-              <span>{profile.park_title || 'SREEHARI LAND // NEXUS'}</span>
+              <span>{profile.park_title || 'SREEHARI J P // NEXUS'}</span>
             </span>
 
             <h1 className="hero-title">
@@ -116,12 +117,12 @@ export default function NexusLanding() {
             </h1>
 
             <p className="hero-tagline">
-              {profile.subheadline || 'Technology. Imagination. Creation.'}
+              {profile.subheadline || 'MCA Student • Software Development • Creative Studio'}
             </p>
 
             <p className="hero-subheadline">
               {profile.hero_intro ||
-                'A digital universe where engineering and creative expression come together.'}
+                'Personal portfolio and digital universe of Sreehari J P.'}
             </p>
 
             <div className="hero-cta-row">

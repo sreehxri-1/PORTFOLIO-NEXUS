@@ -6,6 +6,7 @@ import { usePortfolio } from '../../context/PortfolioContext';
 const NAV_ITEMS = [
   { id: 'nexus-hero', label: 'Core' },
   { id: 'about', label: 'About' },
+  { id: 'roadmap', label: 'Roadmap' },
   { id: 'tech-lab', label: 'Tech Lab' },
   { id: 'creative', label: 'Creative' },
   { id: 'achievements', label: 'Achievements' },
@@ -40,7 +41,7 @@ export default function Navbar() {
           }}
         >
           <span className="brand-dot" aria-hidden="true" />
-          <span>{data.profile.park_title || 'SREEHARI LAND // NEXUS'}</span>
+          <span>{data.profile.park_title || 'SREEHARI J P // NEXUS'}</span>
         </a>
 
         <nav className="nav-links" aria-label="Primary Portfolio Navigation">

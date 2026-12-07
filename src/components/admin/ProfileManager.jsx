@@ -159,13 +159,24 @@ export default function ProfileManager({ profile, onSave }) {
         </div>
 
         <div className="field">
-          <label htmlFor="prof-avatar">Avatar Image URL</label>
+          <label htmlFor="prof-avatar">Profile Avatar Image URL</label>
           <input
             id="prof-avatar"
             className="input"
-            placeholder="Paste URL from Media Storage"
+            placeholder="Paste URL from Media Storage (e.g. /sreehari-profile.jpg)"
             value={form.avatar_url || ''}
             onChange={(e) => setForm({ ...form, avatar_url: e.target.value })}
+          />
+        </div>
+
+        <div className="field">
+          <label htmlFor="prof-orbit-avatar">3D Orbit Core Image URL (Separate Photo)</label>
+          <input
+            id="prof-orbit-avatar"
+            className="input"
+            placeholder="Paste separate photo URL for the 3D Orbit Core"
+            value={form.orbit_avatar_url || ''}
+            onChange={(e) => setForm({ ...form, orbit_avatar_url: e.target.value })}
           />
         </div>
 

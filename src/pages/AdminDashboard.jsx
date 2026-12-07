@@ -58,24 +58,24 @@ const SCHEMA_CONFIG = {
     ],
   },
   skills: {
-    title: 'Technical Skills',
-    subtitle: 'Manage technologies, proficiency bars, and categories.',
+    title: 'Capabilities & Skills',
+    subtitle: 'Manage technical skills, creative studio crafts, and optional proficiency bars.',
     fields: [
       { key: 'name', label: 'Skill Name', required: true },
       {
         key: 'category',
         label: 'Category',
         type: 'select',
-        defaultValue: 'Frontend',
+        defaultValue: 'Software & Web',
         options: [
-          { value: 'Frontend', label: 'Frontend' },
-          { value: '3D & Motion', label: '3D & Motion' },
+          { value: 'Software & Web', label: 'Software & Web' },
+          { value: 'Programming & Data', label: 'Programming & Data' },
           { value: 'Backend & Cloud', label: 'Backend & Cloud' },
-          { value: 'Creative Suite', label: 'Creative Suite' },
+          { value: 'Creative Studio', label: 'Creative Studio' },
         ],
       },
       { key: 'proficiency', label: 'Proficiency (1-100)', type: 'number', min: 1, max: 100, defaultValue: 85 },
-      { key: 'years_experience', label: 'Experience Duration', placeholder: '2+ yrs' },
+      { key: 'years_experience', label: 'Notes / Duration (Optional)', placeholder: 'Optional' },
       { key: 'featured', label: 'Featured Skill', type: 'boolean', checkboxLabel: 'Highlight skill', defaultValue: true },
       { key: 'sort_order', label: 'Sort Order', type: 'number', defaultValue: 1 },
     ],
@@ -113,14 +113,25 @@ const SCHEMA_CONFIG = {
     ],
   },
   certificates: {
-    title: 'Certificates & Achievements',
-    subtitle: 'Verified credentials, awards, and honors.',
+    title: 'Achievements & Archive',
+    subtitle: 'Manage certificates, awards, conferences (e.g. Cocoon Conference 2026), and industrial visits & training.',
     fields: [
-      { key: 'title', label: 'Certificate / Award Title', required: true, full: true },
+      { key: 'title', label: 'Title', required: true, full: true },
       { key: 'issuer', label: 'Issuer / Organization', required: true },
       { key: 'issue_date', label: 'Year / Date', required: true },
-      { key: 'category', label: 'Category', defaultValue: 'Certification' },
-      { key: 'credential_id', label: 'Credential ID' },
+      {
+        key: 'category',
+        label: 'Archive Category',
+        type: 'select',
+        defaultValue: 'Certificates',
+        options: [
+          { value: 'Certificates', label: 'Certificates' },
+          { value: 'Awards', label: 'Awards' },
+          { value: 'Conferences', label: 'Conferences' },
+          { value: 'Industrial Visits & Training', label: 'Industrial Visits & Training' },
+        ],
+      },
+      { key: 'credential_id', label: 'Credential / Reference ID' },
       { key: 'credential_url', label: 'Verification URL', full: true },
       { key: 'badge_url', label: 'Badge Image URL', full: true },
       { key: 'description', label: 'Description', type: 'textarea', full: true },
@@ -128,8 +139,8 @@ const SCHEMA_CONFIG = {
     ],
   },
   creative_works: {
-    title: 'Creative Works (Music, Film & Design)',
-    subtitle: 'Manage vocal tracks, edited films, and graphic design showcases.',
+    title: 'Creative Studio Works',
+    subtitle: 'Manage Music Composition & Songwriting, Singing & Chenda Performance (add Chenda/Singing in subtitle or tags), Video Editing & Filmmaking, and Graphic Design.',
     fields: [
       {
         key: 'discipline',
@@ -137,13 +148,13 @@ const SCHEMA_CONFIG = {
         type: 'select',
         defaultValue: 'music',
         options: [
-          { value: 'music', label: 'Music & Singing' },
+          { value: 'music', label: 'Music Composition, Songwriting, Singing & Chenda' },
           { value: 'film', label: 'Video Editing & Filmmaking' },
-          { value: 'design', label: 'Graphic Design' },
+          { value: 'design', label: 'Graphic Design & Creative Projects' },
         ],
       },
       { key: 'title', label: 'Work Title', required: true },
-      { key: 'subtitle', label: 'Subtitle / Context' },
+      { key: 'subtitle', label: 'Section / Context (e.g. Singing & Chenda Performance)' },
       { key: 'role', label: 'Your Role' },
       { key: 'year', label: 'Year', defaultValue: '2026' },
       { key: 'duration_or_format', label: 'Duration or Format' },
@@ -173,7 +184,7 @@ export default function AdminDashboard() {
     uploadAsset,
     removeAsset,
     setMessageStatus,
-    restoreDemoSeed,
+    restoreLocalPortfolio,
   } = usePortfolio();
 
   const [activeTab, setActiveTab] = useState('profile');
@@ -270,7 +281,7 @@ export default function AdminDashboard() {
                     className="input"
                     type={isSupabaseConfigured ? 'email' : 'text'}
                     autoComplete={isSupabaseConfigured ? 'email' : 'username'}
-                    placeholder={isSupabaseConfigured ? 'admin@yourdomain.com' : 'admin'}
+                    placeholder={isSupabaseConfigured ? 'Enter administrator email' : 'admin'}
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -313,7 +324,7 @@ export default function AdminDashboard() {
             NEXUS // CMS
           </div>
           <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-            Mode: {dataMode === 'supabase' ? 'Supabase Auth & DB' : 'Local Dev Store'}
+            Mode: {dataMode === 'supabase' ? 'Supabase Auth & DB' : 'Local Portfolio Store'}
           </div>
         </div>
 
@@ -333,14 +344,14 @@ export default function AdminDashboard() {
         })}
 
         <div style={{ marginTop: 'auto', display: 'grid', gap: '0.5rem', paddingTop: '1rem' }}>
-          {dataMode === 'demo' && (
+          {dataMode === 'local' && (
             <button
               type="button"
               className="btn btn-secondary"
               style={{ fontSize: '0.82rem' }}
-              onClick={restoreDemoSeed}
+              onClick={restoreLocalPortfolio}
             >
-              <RotateCcw size={14} /> Reset Demo Data
+              <RotateCcw size={14} /> Reset Local Portfolio Data
             </button>
           )}
           <Link to="/" className="btn btn-secondary" style={{ fontSize: '0.82rem' }}>

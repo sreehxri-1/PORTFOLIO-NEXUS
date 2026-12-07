@@ -1,56 +1,85 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Music, Film, Palette, Play, Pause, ExternalLink, X, Volume2 } from 'lucide-react';
+import { Music, Drum, Film, Palette, Play, Pause, ExternalLink, X, Volume2 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { CREATIVE_DISCIPLINE_SECTIONS } from '../../data/portfolioData';
 
-function MusicTrackDeck({ item, isPlaying, onTogglePlay }) {
+function isPerformanceWork(item) {
+  const haystack = [
+    item.discipline,
+    item.subtitle,
+    item.role,
+    item.title,
+    ...(Array.isArray(item.tools_or_tags) ? item.tools_or_tags : []),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  return (
+    item.discipline === 'performance' ||
+    (item.discipline === 'music' && /\b(chenda|singing|vocal|performance)\b/i.test(haystack))
+  );
+}
+
+function MusicOrPerformanceCard({ item, isPlaying, onTogglePlay, showAudioDeck = true }) {
+  const metaParts = [item.year, item.duration_or_format].filter(Boolean);
+
   return (
     <article className="glass-card creative-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
         <div>
-          <span className="tag-pill" style={{ color: 'var(--accent-cyan-bright)' }}>
-            {item.year || 'Release'} • {item.duration_or_format || 'Audio'}
-          </span>
+          {metaParts.length > 0 && (
+            <span className="tag-pill" style={{ color: 'var(--accent-cyan-bright)' }}>
+              {metaParts.join(' • ')}
+            </span>
+          )}
           <h3 style={{ margin: '0.6rem 0 0.2rem', fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
             {item.title}
           </h3>
-          <div style={{ color: 'var(--accent-cyan)', fontSize: '0.86rem' }}>
-            {item.role || item.subtitle}
+          {(item.role || item.subtitle) && (
+            <div style={{ color: 'var(--accent-cyan)', fontSize: '0.86rem' }}>
+              {item.role || item.subtitle}
+            </div>
+          )}
+        </div>
+        {item.media_url && (
+          <button
+            type="button"
+            className={`btn ${isPlaying ? 'btn-primary' : 'btn-accent'}`}
+            style={{ padding: '0.6rem 0.9rem' }}
+            onClick={() => onTogglePlay(item)}
+            aria-label={isPlaying ? `Pause ${item.title}` : `Play ${item.title}`}
+          >
+            {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+          </button>
+        )}
+      </div>
+
+      {showAudioDeck && (
+        <div className="audio-deck">
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+              <Volume2 size={14} />
+              {item.media_url ? 'Audio Stream Ready' : 'Upload audio file in Admin CMS to enable playback'}
+            </span>
+            <span>{item.media_url ? (isPlaying ? 'Playing' : 'Ready') : 'Pending Media'}</span>
+          </div>
+
+          <div className="waveform-bars" aria-hidden="true">
+            {[36, 62, 48, 84, 58, 92, 44, 76, 66, 90, 50, 72, 42, 68, 54].map((h, i) => (
+              <div
+                key={i}
+                className="waveform-bar"
+                style={{
+                  height: isPlaying ? `${Math.max(22, (h + i * 17) % 95)}%` : `${Math.round(h * 0.45)}%`,
+                  opacity: isPlaying ? 1 : 0.35,
+                }}
+              />
+            ))}
           </div>
         </div>
-        <button
-          type="button"
-          className={`btn ${isPlaying ? 'btn-primary' : 'btn-accent'}`}
-          style={{ padding: '0.6rem 0.9rem' }}
-          onClick={() => onTogglePlay(item)}
-          aria-label={isPlaying ? `Pause ${item.title}` : `Play ${item.title}`}
-        >
-          {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-        </button>
-      </div>
-
-      <div className="audio-deck">
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-            <Volume2 size={14} />
-            {item.media_url ? 'Studio Audio Stream' : 'Harmonic Preview (Upload MP3 in CMS)'}
-          </span>
-          <span>{isPlaying ? 'Playing' : 'Ready'}</span>
-        </div>
-
-        <div className="waveform-bars" aria-hidden="true">
-          {[36, 62, 48, 84, 58, 92, 44, 76, 66, 90, 50, 72, 42, 68, 54].map((h, i) => (
-            <div
-              key={i}
-              className="waveform-bar"
-              style={{
-                height: isPlaying ? `${Math.max(22, (h + i * 17) % 95)}%` : `${Math.round(h * 0.45)}%`,
-                opacity: isPlaying ? 1 : 0.42,
-              }}
-            />
-          ))}
-        </div>
-      </div>
+      )}
 
       <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
         {item.description}
@@ -70,7 +99,7 @@ function MusicTrackDeck({ item, isPlaying, onTogglePlay }) {
             className="tag-pill"
             style={{ color: 'var(--accent-cyan-bright)' }}
           >
-            Listen <ExternalLink size={12} />
+            Open Link <ExternalLink size={12} />
           </a>
         )}
       </div>
@@ -83,25 +112,19 @@ export default function CreativeSections() {
   const [playingTrackId, setPlayingTrackId] = useState(null);
   const [lightboxItem, setLightboxItem] = useState(null);
   const audioRef = useRef(null);
-  const synthTimerRef = useRef(null);
-  const audioCtxRef = useRef(null);
 
-  const musicWorks = data.creative_works.filter((w) => w.discipline === 'music');
-  const filmWorks = data.creative_works.filter((w) => w.discipline === 'film');
-  const designWorks = data.creative_works.filter((w) => w.discipline === 'design');
+  const allCreative = data.creative_works || [];
+  const performanceWorks = allCreative.filter(isPerformanceWork);
+  const compositionWorks = allCreative.filter((w) => w.discipline === 'music' && !isPerformanceWork(w));
+  const filmWorks = allCreative.filter((w) => w.discipline === 'film');
+  const designWorks = allCreative.filter((w) => w.discipline === 'design');
+
+  const sectionMeta = Object.fromEntries(CREATIVE_DISCIPLINE_SECTIONS.map((s) => [s.key, s]));
 
   const stopAllAudio = () => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current = null;
-    }
-    if (synthTimerRef.current) {
-      clearInterval(synthTimerRef.current);
-      synthTimerRef.current = null;
-    }
-    if (audioCtxRef.current) {
-      audioCtxRef.current.close().catch(() => {});
-      audioCtxRef.current = null;
     }
   };
 
@@ -110,6 +133,8 @@ export default function CreativeSections() {
   }, []);
 
   const handleTogglePlay = (track) => {
+    if (!track.media_url) return;
+
     if (playingTrackId === track.id) {
       stopAllAudio();
       setPlayingTrackId(null);
@@ -119,60 +144,30 @@ export default function CreativeSections() {
     stopAllAudio();
     setPlayingTrackId(track.id);
 
-    if (track.media_url) {
-      const audio = new Audio(track.media_url);
-      audio.onended = () => setPlayingTrackId(null);
-      audio.play().catch(() => setPlayingTrackId(null));
-      audioRef.current = audio;
-    } else if (typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new Ctx();
-      audioCtxRef.current = ctx;
-      const notes = [261.63, 329.63, 392.0, 493.88, 523.25, 392.0];
-      let step = 0;
-
-      const playNote = () => {
-        if (!audioCtxRef.current) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = notes[step % notes.length];
-        gain.gain.setValueAtTime(0.001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.65);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.7);
-        step += 1;
-      };
-
-      playNote();
-      synthTimerRef.current = setInterval(playNote, 680);
-    }
+    const audio = new Audio(track.media_url);
+    audio.onended = () => setPlayingTrackId(null);
+    audio.play().catch(() => setPlayingTrackId(null));
+    audioRef.current = audio;
   };
 
   return (
     <div id="creative">
-      {/* Music & Singing Portfolio */}
-      <section id="music" className="section-block">
+      {/* 1. Music Composition & Songwriting */}
+      <section id={sectionMeta.composition.id} className="section-block">
         <div className="container">
           <div className="section-header">
             <span className="section-kicker">
-              <Music size={13} /> 02 // Creative Dimension — Sound &amp; Vocals
+              <Music size={13} /> {sectionMeta.composition.kicker}
             </span>
             <h2 className="section-title">
-              Music &amp; <span>Singing</span>
+              {sectionMeta.composition.title} <span>{sectionMeta.composition.accent}</span>
             </h2>
-            <p className="section-lead">
-              Vocal performances, acoustic arrangements, and spatial soundscapes crafted for stage
-              and studio.
-            </p>
+            <p className="section-lead">{sectionMeta.composition.lead}</p>
           </div>
 
           <div className="creative-grid">
-            {musicWorks.map((item) => (
-              <MusicTrackDeck
+            {compositionWorks.map((item) => (
+              <MusicOrPerformanceCard
                 key={item.id}
                 item={item}
                 isPlaying={playingTrackId === item.id}
@@ -183,20 +178,43 @@ export default function CreativeSections() {
         </div>
       </section>
 
-      {/* Video Editing & Filmmaking */}
-      <section id="film" className="section-block">
+      {/* 2. Singing & Chenda Performance */}
+      <section id={sectionMeta.performance.id} className="section-block">
         <div className="container">
           <div className="section-header">
             <span className="section-kicker">
-              <Film size={13} /> 02 // Creative Dimension — Motion &amp; Cinema
+              <Drum size={13} /> {sectionMeta.performance.kicker}
             </span>
             <h2 className="section-title">
-              Video Editing &amp; <span>Filmmaking</span>
+              {sectionMeta.performance.title} <span>{sectionMeta.performance.accent}</span>
             </h2>
-            <p className="section-lead">
-              Narrative short films, commercial launch reels, color grading pipelines, and sound-led
-              editorial cuts.
-            </p>
+            <p className="section-lead">{sectionMeta.performance.lead}</p>
+          </div>
+
+          <div className="creative-grid">
+            {performanceWorks.map((item) => (
+              <MusicOrPerformanceCard
+                key={item.id}
+                item={item}
+                isPlaying={playingTrackId === item.id}
+                onTogglePlay={handleTogglePlay}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Video Editing & Filmmaking */}
+      <section id={sectionMeta.film.id} className="section-block">
+        <div className="container">
+          <div className="section-header">
+            <span className="section-kicker">
+              <Film size={13} /> {sectionMeta.film.kicker}
+            </span>
+            <h2 className="section-title">
+              {sectionMeta.film.title} <span>{sectionMeta.film.accent}</span>
+            </h2>
+            <p className="section-lead">{sectionMeta.film.lead}</p>
           </div>
 
           <div className="creative-grid">
@@ -222,15 +240,19 @@ export default function CreativeSections() {
                   ) : (
                     <div style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--text-muted)' }}>
                       <Film size={30} color="#38bdf8" style={{ margin: '0 auto 0.5rem' }} />
-                      <div style={{ fontSize: '0.82rem' }}>{item.duration_or_format || '4K Master Reel'}</div>
+                      <div style={{ fontSize: '0.82rem' }}>
+                        {item.duration_or_format || 'Upload video or thumbnail in Admin CMS'}
+                      </div>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-cyan-bright)', fontWeight: 600 }}>
-                    {item.role} • {item.year}
-                  </span>
+                  {(item.role || item.year) && (
+                    <span style={{ fontSize: '0.78rem', color: 'var(--accent-cyan-bright)', fontWeight: 600 }}>
+                      {[item.role, item.year].filter(Boolean).join(' • ')}
+                    </span>
+                  )}
                   <h3 style={{ margin: '0.25rem 0 0', fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
                     {item.title}
                   </h3>
@@ -264,20 +286,17 @@ export default function CreativeSections() {
         </div>
       </section>
 
-      {/* Graphic Design Portfolio */}
-      <section id="design" className="section-block">
+      {/* 4. Graphic Design & Creative Projects */}
+      <section id={sectionMeta.design.id} className="section-block">
         <div className="container">
           <div className="section-header">
             <span className="section-kicker">
-              <Palette size={13} /> 02 // Creative Dimension — Visual Systems
+              <Palette size={13} /> {sectionMeta.design.kicker}
             </span>
             <h2 className="section-title">
-              Graphic <span>Design</span>
+              {sectionMeta.design.title} <span>{sectionMeta.design.accent}</span>
             </h2>
-            <p className="section-lead">
-              Brand identity systems, architectural typography, editorial design systems, and
-              visual direction.
-            </p>
+            <p className="section-lead">{sectionMeta.design.lead}</p>
           </div>
 
           <div className="creative-grid">
@@ -326,9 +345,11 @@ export default function CreativeSections() {
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-cyan-bright)', fontWeight: 600 }}>
-                    {item.duration_or_format || item.subtitle} • {item.year}
-                  </span>
+                  {(item.duration_or_format || item.subtitle || item.year) && (
+                    <span style={{ fontSize: '0.78rem', color: 'var(--accent-cyan-bright)', fontWeight: 600 }}>
+                      {[item.duration_or_format || item.subtitle, item.year].filter(Boolean).join(' • ')}
+                    </span>
+                  )}
                   <h3 style={{ margin: '0.25rem 0 0', fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
                     {item.title}
                   </h3>

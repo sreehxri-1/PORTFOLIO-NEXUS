@@ -1,40 +1,40 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
-import { SEED_PORTFOLIO_DATA } from '../data/seedData';
+import { LOCAL_PORTFOLIO_DATA } from '../data/portfolioData';
 
-const DEMO_STORAGE_KEY = 'sreehari_land_nexus_store_v2';
+const LOCAL_PORTFOLIO_STORAGE_KEY = 'sreehari_jp_nexus_portfolio_v1';
 const IS_LOCAL_DEV = import.meta.env.DEV;
 
-function assertLocalDevDemoAllowed() {
+function assertLocalDevAllowed() {
   if (!IS_LOCAL_DEV) {
     throw new Error(
-      'Demo storage and local credentials are disabled in production. Configure Supabase Auth and database environment variables.'
+      'Local browser storage mutations and local credentials are disabled in production. Configure Supabase Auth and database environment variables.'
     );
   }
 }
 
-function cloneSeed() {
-  return JSON.parse(JSON.stringify(SEED_PORTFOLIO_DATA));
+function cloneLocalPortfolio() {
+  return JSON.parse(JSON.stringify(LOCAL_PORTFOLIO_DATA));
 }
 
-function getDemoStore() {
+function getLocalPortfolioStore() {
   try {
-    const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+    const raw = localStorage.getItem(LOCAL_PORTFOLIO_STORAGE_KEY);
     if (!raw) {
-      const initial = cloneSeed();
-      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(initial));
+      const initial = cloneLocalPortfolio();
+      localStorage.setItem(LOCAL_PORTFOLIO_STORAGE_KEY, JSON.stringify(initial));
       return initial;
     }
     return JSON.parse(raw);
   } catch {
-    return cloneSeed();
+    return cloneLocalPortfolio();
   }
 }
 
-function saveDemoStore(store) {
+function saveLocalPortfolioStore(store) {
   try {
-    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(store));
+    localStorage.setItem(LOCAL_PORTFOLIO_STORAGE_KEY, JSON.stringify(store));
   } catch (err) {
-    console.warn('Could not persist demo store:', err);
+    console.warn('Could not persist local portfolio store:', err);
   }
 }
 
@@ -45,21 +45,33 @@ function createId(prefix = 'item') {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+async function fetchProfileRecord(includeAdminColumns = false) {
+  if (includeAdminColumns) {
+    const adminRes = await supabase.from('profiles').select('*').limit(1).maybeSingle();
+    if (!adminRes.error) return adminRes;
+  }
+
+  const publicViewRes = await supabase.from('public_profiles').select('*').limit(1).maybeSingle();
+  if (!publicViewRes.error) return publicViewRes;
+
+  return supabase.from('profiles').select('*').limit(1).maybeSingle();
+}
+
 export async function fetchAllPortfolioData(includeMessages = false) {
   if (!isSupabaseConfigured || !supabase) {
     if (import.meta.env.PROD) {
       return {
         mode: 'unconfigured',
         error:
-          'Supabase environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) are not configured for this production build.',
-        data: getDemoStore(),
+          'Supabase environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) are not configured for this build.',
+        data: cloneLocalPortfolio(),
       };
     }
-    return { data: getDemoStore(), mode: 'demo' };
+    return { data: getLocalPortfolioStore(), mode: 'local' };
   }
 
   const queries = [
-    supabase.from('profiles').select('*').limit(1).maybeSingle(),
+    fetchProfileRecord(includeMessages),
     supabase.from('education').select('*').order('sort_order', { ascending: true }),
     supabase.from('skills').select('*').order('sort_order', { ascending: true }),
     supabase.from('projects').select('*').order('sort_order', { ascending: true }),
@@ -93,10 +105,20 @@ export async function fetchAllPortfolioData(includeMessages = false) {
     msgRes,
   ] = results;
 
+  const resolvedProfile = profileRes.data
+    ? {
+        ...profileRes.data,
+        orbit_avatar_url:
+          profileRes.data.orbit_avatar_url ||
+          profileRes.data.website_settings?.orbit_avatar_url ||
+          LOCAL_PORTFOLIO_DATA.profile.orbit_avatar_url,
+      }
+    : LOCAL_PORTFOLIO_DATA.profile;
+
   return {
     mode: 'supabase',
     data: {
-      profile: profileRes.data || SEED_PORTFOLIO_DATA.profile,
+      profile: resolvedProfile,
       education: eduRes.data || [],
       skills: skillsRes.data || [],
       projects: projRes.data || [],
@@ -109,41 +131,66 @@ export async function fetchAllPortfolioData(includeMessages = false) {
   };
 }
 
+function sanitizeTimestampFields(payload, nullableFields = [], stripFields = ['created_at', 'updated_at']) {
+  for (const field of stripFields) {
+    delete payload[field];
+  }
+  for (const field of nullableFields) {
+    if (field in payload && (payload[field] === '' || payload[field] === undefined)) {
+      payload[field] = null;
+    }
+  }
+  return payload;
+}
+
 export async function saveProfile(profilePayload) {
   if (!isSupabaseConfigured || !supabase) {
-    assertLocalDevDemoAllowed();
-    const store = getDemoStore();
+    assertLocalDevAllowed();
+    const store = getLocalPortfolioStore();
     store.profile = { ...store.profile, ...profilePayload, updated_at: new Date().toISOString() };
-    saveDemoStore(store);
+    saveLocalPortfolioStore(store);
     return store.profile;
   }
 
-  const payload = { ...profilePayload };
+  const payload = sanitizeTimestampFields({ ...profilePayload }, ['resume_updated_at']);
+  const orbitAvatar = payload.orbit_avatar_url;
+  delete payload.orbit_avatar_url;
+  if ('website_settings' in payload && typeof payload.website_settings === 'object' && payload.website_settings !== null && orbitAvatar !== undefined) {
+    payload.website_settings = {
+      ...payload.website_settings,
+      orbit_avatar_url: orbitAvatar,
+    };
+  }
   if (!payload.id || payload.id === 'default-profile') {
     delete payload.id;
   }
-
-  const { data: existing } = await supabase.from('profiles').select('id').limit(1).maybeSingle();
-  if (existing?.id) {
-    const { data, error } = await supabase
-      .from('profiles')
-      .update(payload)
-      .eq('id', existing.id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
+  if ('avatar_zoom' in payload && (payload.avatar_zoom === '' || payload.avatar_zoom === null)) {
+    payload.avatar_zoom = 1;
   }
 
-  const { data, error } = await supabase.from('profiles').insert(payload).select().single();
+  const persistProfile = async (body) => {
+    const { data: existing } = await supabase.from('profiles').select('id').limit(1).maybeSingle();
+    if (existing?.id) {
+      return supabase.from('profiles').update(body).eq('id', existing.id).select().single();
+    }
+    return supabase.from('profiles').insert(body).select().single();
+  };
+
+  let { data, error } = await persistProfile(payload);
+  // Gracefully support baseline schema.sql if hero_intro migration column hasn't been added yet
+  if (error && /hero_intro/i.test(error.message || '')) {
+    const fallbackPayload = { ...payload };
+    delete fallbackPayload.hero_intro;
+    ({ data, error } = await persistProfile(fallbackPayload));
+  }
   if (error) throw error;
   return data;
 }
 
 export async function upsertCollectionItem(table, item) {
   if (!isSupabaseConfigured || !supabase) {
-    assertLocalDevDemoAllowed();
-    const store = getDemoStore();
+    assertLocalDevAllowed();
+    const store = getLocalPortfolioStore();
     const list = store[table] || [];
     const idx = list.findIndex((entry) => entry.id === item.id);
     const saved = idx >= 0 ? { ...list[idx], ...item } : { ...item, id: createId(table) };
@@ -153,12 +200,22 @@ export async function upsertCollectionItem(table, item) {
       list.push(saved);
     }
     store[table] = list;
-    saveDemoStore(store);
+    saveLocalPortfolioStore(store);
     return saved;
   }
 
-  const payload = { ...item };
-  const isNewLocal = !payload.id || String(payload.id).startsWith(`${table}-`) || /^(edu|sk|proj|exp|cw|cert)-/.test(String(payload.id));
+  const payload = sanitizeTimestampFields({ ...item }, ['reviewed_at']);
+  if (table === 'skills') {
+    const num = Number(payload.proficiency);
+    if (!Number.isFinite(num) || num < 1 || num > 100) {
+      payload.proficiency = 85;
+    }
+  }
+
+  const isNewLocal =
+    !payload.id ||
+    String(payload.id).startsWith(`${table}-`) ||
+    /^(edu|sk|proj|exp|cw|cert)-/.test(String(payload.id));
   if (isNewLocal) {
     delete payload.id;
     const { data, error } = await supabase.from(table).insert(payload).select().single();
@@ -173,10 +230,10 @@ export async function upsertCollectionItem(table, item) {
 
 export async function deleteCollectionItem(table, id) {
   if (!isSupabaseConfigured || !supabase) {
-    assertLocalDevDemoAllowed();
-    const store = getDemoStore();
+    assertLocalDevAllowed();
+    const store = getLocalPortfolioStore();
     store[table] = (store[table] || []).filter((entry) => entry.id !== id);
-    saveDemoStore(store);
+    saveLocalPortfolioStore(store);
     return true;
   }
 
@@ -190,7 +247,7 @@ export async function uploadStorageAsset(file, { bucket = 'portfolio-media', fol
   const storagePath = `${folder}/${safeName}`;
 
   if (!isSupabaseConfigured || !supabase) {
-    assertLocalDevDemoAllowed();
+    assertLocalDevAllowed();
     const dataUrl = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
@@ -216,9 +273,9 @@ export async function uploadStorageAsset(file, { bucket = 'portfolio-media', fol
       created_at: new Date().toISOString(),
     };
 
-    const store = getDemoStore();
+    const store = getLocalPortfolioStore();
     store.media_assets = [asset, ...(store.media_assets || [])];
-    saveDemoStore(store);
+    saveLocalPortfolioStore(store);
     return asset;
   }
 
@@ -259,10 +316,10 @@ export async function uploadStorageAsset(file, { bucket = 'portfolio-media', fol
 
 export async function deleteStorageAsset(asset) {
   if (!isSupabaseConfigured || !supabase) {
-    assertLocalDevDemoAllowed();
-    const store = getDemoStore();
+    assertLocalDevAllowed();
+    const store = getLocalPortfolioStore();
     store.media_assets = (store.media_assets || []).filter((item) => item.id !== asset.id);
-    saveDemoStore(store);
+    saveLocalPortfolioStore(store);
     return true;
   }
 
@@ -284,8 +341,8 @@ export async function submitContactMessage(payload) {
   };
 
   if (!isSupabaseConfigured || !supabase) {
-    assertLocalDevDemoAllowed();
-    const store = getDemoStore();
+    assertLocalDevAllowed();
+    const store = getLocalPortfolioStore();
     const saved = {
       ...entry,
       id: createId('msg'),
@@ -293,23 +350,25 @@ export async function submitContactMessage(payload) {
       created_at: new Date().toISOString(),
     };
     store.contact_messages = [saved, ...(store.contact_messages || [])];
-    saveDemoStore(store);
+    saveLocalPortfolioStore(store);
     return saved;
   }
 
-  const { data, error } = await supabase.from('contact_messages').insert(entry).select().single();
+  const { error } = await supabase
+    .from('contact_messages')
+    .insert({ ...entry, status: 'unread' });
   if (error) throw error;
-  return data;
+  return { ...entry, status: 'unread' };
 }
 
 export async function updateContactMessageStatus(id, status) {
   if (!isSupabaseConfigured || !supabase) {
-    assertLocalDevDemoAllowed();
-    const store = getDemoStore();
+    assertLocalDevAllowed();
+    const store = getLocalPortfolioStore();
     store.contact_messages = (store.contact_messages || []).map((m) =>
       m.id === id ? { ...m, status } : m
     );
-    saveDemoStore(store);
+    saveLocalPortfolioStore(store);
     return true;
   }
 
@@ -318,9 +377,9 @@ export async function updateContactMessageStatus(id, status) {
   return true;
 }
 
-export function resetDemoData() {
-  assertLocalDevDemoAllowed();
-  const fresh = cloneSeed();
-  saveDemoStore(fresh);
+export function resetLocalPortfolioData() {
+  assertLocalDevAllowed();
+  const fresh = cloneLocalPortfolio();
+  saveLocalPortfolioStore(fresh);
   return fresh;
 }

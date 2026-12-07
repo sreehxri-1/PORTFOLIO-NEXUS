@@ -1,8 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Html, Lightformer, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { NEXUS_PILLARS } from '../../data/seedData';
+import { NEXUS_PILLARS } from '../../data/portfolioData';
 
 function PortalCameraRig({ activeZoneId, portalOffsetX, isMobile, reducedMotion }) {
   const { camera } = useThree();
@@ -59,7 +59,7 @@ function PortalCameraRig({ activeZoneId, portalOffsetX, isMobile, reducedMotion 
       maxPolarAngle={Math.PI / 2.04}
       minPolarAngle={Math.PI / 4.2}
       autoRotate={!reducedMotion}
-      autoRotateSpeed={0.3}
+      autoRotateSpeed={0.85}
       onStart={() => {
         userInteracting.current = true;
         introProgress.current = 1;
@@ -106,7 +106,89 @@ function AtmosphericDust({ count = 90, reducedMotion }) {
   );
 }
 
-function MonumentalPortalCore({ reducedMotion }) {
+function PortalIdentityHologram({ imageUrl, reducedMotion }) {
+  const holderRef = useRef();
+  const [texture, setTexture] = useState(null);
+
+  useEffect(() => {
+    if (!imageUrl) {
+      setTexture(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+    let loadedTex = null;
+    const loader = new THREE.TextureLoader();
+
+    loader.load(
+      imageUrl,
+      (tex) => {
+        if (cancelled) {
+          tex.dispose();
+          return;
+        }
+        const img = tex.image;
+        if (img && img.width && img.height) {
+          const aspect = img.width / img.height;
+          if (aspect < 1) {
+            tex.repeat.set(1, aspect);
+            tex.offset.set(0, (1 - aspect) * 0.56);
+          } else if (aspect > 1) {
+            tex.repeat.set(1 / aspect, 1);
+            tex.offset.set((1 - 1 / aspect) * 0.5, 0);
+          }
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        loadedTex = tex;
+        setTexture(tex);
+      },
+      undefined,
+      () => {
+        if (!cancelled) setTexture(null);
+      }
+    );
+
+    return () => {
+      cancelled = true;
+      if (loadedTex) loadedTex.dispose();
+    };
+  }, [imageUrl]);
+
+  useFrame(({ clock }, delta) => {
+    if (holderRef.current && !reducedMotion) {
+      const t = clock.getElapsedTime();
+      holderRef.current.position.y = Math.sin(t * 1.2) * 0.08;
+      // Continuous smooth 360-degree rotary showcase spin
+      holderRef.current.rotation.y += delta * 0.72;
+    }
+  });
+
+  if (!texture) return null;
+
+  return (
+    <group ref={holderRef} position={[0, 0, 0]}>
+      {/* Bright double-sided circular 3D portrait inside the rotating orbit rings */}
+      <mesh renderOrder={2}>
+        <circleGeometry args={[1.02, 64]} />
+        <meshBasicMaterial map={texture} side={THREE.DoubleSide} toneMapped={false} />
+      </mesh>
+      {/* Precision cyan & titanium orbital frame ring */}
+      <mesh renderOrder={2}>
+        <torusGeometry args={[1.05, 0.042, 18, 64]} />
+        <meshStandardMaterial
+          color="#38bdf8"
+          emissive="#0ea5e9"
+          emissiveIntensity={0.95}
+          metalness={0.85}
+          roughness={0.16}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function MonumentalPortalCore({ avatarUrl, reducedMotion }) {
   const outerRingRef = useRef();
   const midRingRef = useRef();
   const innerRingRef = useRef();
@@ -120,22 +202,22 @@ function MonumentalPortalCore({ reducedMotion }) {
     const t = clock.getElapsedTime();
 
     if (outerRingRef.current) {
-      outerRingRef.current.rotation.z += delta * 0.1;
+      outerRingRef.current.rotation.z += delta * 0.24;
     }
     if (midRingRef.current) {
-      midRingRef.current.rotation.y += delta * 0.22;
-      midRingRef.current.rotation.x = Math.PI * 0.34 + Math.sin(t * 0.3) * 0.08;
+      midRingRef.current.rotation.y += delta * 0.52;
+      midRingRef.current.rotation.x = Math.PI * 0.34 + Math.sin(t * 0.45) * 0.14;
     }
     if (innerRingRef.current) {
-      innerRingRef.current.rotation.x -= delta * 0.28;
-      innerRingRef.current.rotation.z += delta * 0.16;
+      innerRingRef.current.rotation.x -= delta * 0.44;
+      innerRingRef.current.rotation.z += delta * 0.32;
     }
     if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 0.24;
-      coreRef.current.rotation.x = Math.sin(t * 0.4) * 0.15;
+      coreRef.current.rotation.y += delta * 0.35;
+      coreRef.current.rotation.x = Math.sin(t * 0.45) * 0.18;
     }
     if (energyArcRef.current) {
-      energyArcRef.current.rotation.z -= delta * 0.18;
+      energyArcRef.current.rotation.z -= delta * 0.38;
     }
   });
 
@@ -207,44 +289,49 @@ function MonumentalPortalCore({ reducedMotion }) {
         />
       </mesh>
 
-      {/* Central Optical Glass Containment Shell */}
-      <mesh>
-        <sphereGeometry args={[1.22, 42, 42]} />
+      {/* Central Optical Glass Containment Shell (subtle low-opacity rim so orbit portrait stays vivid) */}
+      <mesh renderOrder={4}>
+        <sphereGeometry args={[1.34, 42, 42]} />
         <meshPhysicalMaterial
           color="#bae6fd"
           transparent
-          opacity={0.28}
+          opacity={avatarUrl ? 0.1 : 0.26}
           roughness={0.06}
-          metalness={0.12}
+          metalness={0.1}
           clearcoat={1}
           clearcoatRoughness={0.05}
-          reflectivity={0.95}
-          envMapIntensity={2.0}
+          reflectivity={0.9}
+          envMapIntensity={1.6}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Inner Faceted Obsidian & Cobalt Core */}
-      <mesh ref={coreRef} castShadow>
-        <icosahedronGeometry args={[0.78, 1]} />
-        <meshStandardMaterial
-          color="#09152b"
-          metalness={0.92}
-          roughness={0.18}
-          envMapIntensity={1.6}
-        />
-      </mesh>
+      {/* 3D Portrait Medallion or Obsidian Core Fallback */}
+      {avatarUrl ? (
+        <PortalIdentityHologram imageUrl={avatarUrl} reducedMotion={reducedMotion} />
+      ) : (
+        <mesh ref={coreRef} castShadow>
+          <icosahedronGeometry args={[0.78, 1]} />
+          <meshStandardMaterial
+            color="#09152b"
+            metalness={0.92}
+            roughness={0.18}
+            envMapIntensity={1.6}
+          />
+        </mesh>
+      )}
 
       {/* Illuminated Geodesic Energy Lattice */}
-      <mesh>
-        <icosahedronGeometry args={[0.82, 1]} />
+      <mesh ref={avatarUrl ? coreRef : undefined} renderOrder={3}>
+        <icosahedronGeometry args={[1.2, 1]} />
         <meshStandardMaterial
           color="#38bdf8"
           emissive="#0ea5e9"
-          emissiveIntensity={0.65}
+          emissiveIntensity={0.55}
           wireframe
           transparent
-          opacity={0.48}
+          opacity={avatarUrl ? 0.18 : 0.48}
+          depthWrite={false}
         />
       </mesh>
 
@@ -442,15 +529,23 @@ function ArchitecturalFloor() {
 
 export default function NexusOrbitalCore({
   activeZone,
+  avatarUrl = '/sreehari-profile.jpg',
   onHoverZone,
   onSelectZone,
   reducedMotion = false,
 }) {
   const { size } = useThree();
+  const nodesOrbitRef = useRef();
   const isMobile = size.width < 900;
   // Offset portal prominently to the right side of the desktop hero
   const portalOffsetX = isMobile ? 0 : 2.35;
   const portalOffsetY = isMobile ? -0.35 : 0.15;
+
+  useFrame((_, delta) => {
+    if (nodesOrbitRef.current && !reducedMotion) {
+      nodesOrbitRef.current.rotation.y += delta * 0.14;
+    }
+  });
 
   return (
     <>
@@ -500,19 +595,21 @@ export default function NexusOrbitalCore({
 
       <group position={[portalOffsetX, portalOffsetY, 0]} scale={isMobile ? 0.78 : 1}>
         <ArchitecturalFloor />
-        <MonumentalPortalCore reducedMotion={reducedMotion} />
+        <MonumentalPortalCore avatarUrl={avatarUrl} reducedMotion={reducedMotion} />
         <AtmosphericDust count={isMobile ? 42 : 95} reducedMotion={reducedMotion} />
 
-        {NEXUS_PILLARS.map((pillar) => (
-          <GatewayNode
-            key={pillar.id}
-            pillar={pillar}
-            isActive={activeZone === pillar.id}
-            onHover={(id) => onHoverZone?.(id)}
-            onSelect={(id) => onSelectZone?.(id)}
-            reducedMotion={reducedMotion}
-          />
-        ))}
+        <group ref={nodesOrbitRef}>
+          {NEXUS_PILLARS.map((pillar) => (
+            <GatewayNode
+              key={pillar.id}
+              pillar={pillar}
+              isActive={activeZone === pillar.id}
+              onHover={(id) => onHoverZone?.(id)}
+              onSelect={(id) => onSelectZone?.(id)}
+              reducedMotion={reducedMotion}
+            />
+          ))}
+        </group>
       </group>
 
       <PortalCameraRig

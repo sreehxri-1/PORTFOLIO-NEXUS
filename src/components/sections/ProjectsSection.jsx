@@ -29,8 +29,7 @@ export default function ProjectsSection() {
             Selected <span>Engineering</span>
           </h2>
           <p className="section-lead">
-            Architectural deep-dives into full-stack applications, interactive 3D WebGL systems,
-            and cloud-native media tooling.
+            Full-stack web development field work, Python utilities, and applied software projects.
           </p>
         </div>
 
@@ -60,13 +59,19 @@ export default function ProjectsSection() {
               transition={{ duration: 0.4, delay: idx * 0.05 }}
             >
               <div className="project-thumb">
-                {project.thumbnail_url && (
+                {project.thumbnail_url ? (
                   <img src={project.thumbnail_url} alt={project.title} loading="lazy" />
+                ) : (
+                  <div className="project-thumb-placeholder" aria-hidden="true">
+                    <Layers size={42} strokeWidth={1.3} />
+                  </div>
                 )}
                 <div className="project-thumb-overlay">
-                  <span className="tag-pill" style={{ background: 'rgba(3,5,10,0.84)' }}>
-                    {project.attraction_name || 'Core System'}
-                  </span>
+                  {project.attraction_name && (
+                    <span className="tag-pill" style={{ background: 'rgba(3,5,10,0.84)' }}>
+                      {project.attraction_name}
+                    </span>
+                  )}
                   <span
                     className="tag-pill"
                     style={{

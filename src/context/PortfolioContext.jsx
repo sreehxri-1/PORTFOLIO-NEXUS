@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
-import { SEED_PORTFOLIO_DATA } from '../data/seedData';
+import { LOCAL_PORTFOLIO_DATA } from '../data/portfolioData';
 import {
   fetchAllPortfolioData,
   saveProfile,
@@ -10,19 +10,19 @@ import {
   deleteStorageAsset,
   submitContactMessage,
   updateContactMessageStatus,
-  resetDemoData,
+  resetLocalPortfolioData,
 } from '../services/portfolioService';
 
 const PortfolioContext = createContext(null);
 const IS_LOCAL_DEV = import.meta.env.DEV;
 
 export function PortfolioProvider({ children }) {
-  const [data, setData] = useState(SEED_PORTFOLIO_DATA);
+  const [data, setData] = useState(LOCAL_PORTFOLIO_DATA);
   const [loading, setLoading] = useState(true);
   const [backendError, setBackendError] = useState('');
-  const [dataMode, setDataMode] = useState(isSupabaseConfigured ? 'supabase' : 'demo');
+  const [dataMode, setDataMode] = useState(isSupabaseConfigured ? 'supabase' : 'local');
   const [session, setSession] = useState(null);
-  const [demoAdminSignedIn, setDemoAdminSignedIn] = useState(() => {
+  const [localAdminSignedIn, setLocalAdminSignedIn] = useState(() => {
     if (!IS_LOCAL_DEV || isSupabaseConfigured) return false;
     try {
       return sessionStorage.getItem('nexus_local_admin_auth') === 'true';
@@ -125,9 +125,9 @@ export function PortfolioProvider({ children }) {
       } catch {
         // Ignore storage errors
       }
-      setDemoAdminSignedIn(true);
+      setLocalAdminSignedIn(true);
       await refreshData(true);
-      return { demo: true };
+      return { local: true };
     }
 
     const { data: authData, error } = await supabase.auth.signInWithPassword({
@@ -145,7 +145,7 @@ export function PortfolioProvider({ children }) {
       } catch {
         // Ignore storage errors
       }
-      setDemoAdminSignedIn(false);
+      setLocalAdminSignedIn(false);
       return;
     }
     await supabase.auth.signOut();
@@ -197,12 +197,12 @@ export function PortfolioProvider({ children }) {
   const sendContact = useCallback(
     async (payload) => {
       const saved = await submitContactMessage(payload);
-      if (session || demoAdminSignedIn) {
+      if (session || localAdminSignedIn) {
         await refreshData(true);
       }
       return saved;
     },
-    [session, demoAdminSignedIn, refreshData]
+    [session, localAdminSignedIn, refreshData]
   );
 
   const setMessageStatus = useCallback(
@@ -213,14 +213,14 @@ export function PortfolioProvider({ children }) {
     [refreshData]
   );
 
-  const restoreDemoSeed = useCallback(async () => {
-    const fresh = resetDemoData();
+  const restoreLocalPortfolio = useCallback(async () => {
+    const fresh = resetLocalPortfolioData();
     setData(fresh);
   }, []);
 
   const isAuthenticated = isSupabaseConfigured
     ? Boolean(session)
-    : Boolean(IS_LOCAL_DEV && demoAdminSignedIn);
+    : Boolean(IS_LOCAL_DEV && localAdminSignedIn);
 
   return (
     <PortfolioContext.Provider
@@ -251,7 +251,7 @@ export function PortfolioProvider({ children }) {
         removeAsset,
         sendContact,
         setMessageStatus,
-        restoreDemoSeed,
+        restoreLocalPortfolio,
       }}
     >
       {children}

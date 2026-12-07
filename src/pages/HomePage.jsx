@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import CinematicLoader from '../components/CinematicLoader';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import NexusLanding from '../components/nexus/NexusLanding';
 import AboutSection from '../components/sections/AboutSection';
+import SpaceshipRoadmapSection from '../components/sections/SpaceshipRoadmapSection';
 import EducationExperienceSection from '../components/sections/EducationExperienceSection';
 import SkillsSection from '../components/sections/SkillsSection';
 import ProjectsSection from '../components/sections/ProjectsSection';
@@ -17,10 +18,20 @@ export default function HomePage() {
   const { backendError, dataMode, refreshData } = usePortfolio();
   const [loaderDone, setLoaderDone] = useState(false);
 
+  const handleLoaderComplete = useCallback(() => {
+    setLoaderDone(true);
+  }, []);
+
   return (
     <>
       {!loaderDone && (
-        <CinematicLoader brandTitle="NEXUS" onComplete={() => setLoaderDone(true)} />
+        <CinematicLoader
+          identityName="SREEHARI J P"
+          brandTitle="NEXUS"
+          portfolioTitle="SREEHARI'S PORTFOLIO"
+          tagline="BEYOND THE ORDINARY."
+          onComplete={handleLoaderComplete}
+        />
       )}
 
       <a href="#main-content" className="skip-link">
@@ -57,6 +68,9 @@ export default function HomePage() {
 
         {/* Identity Anchor */}
         <AboutSection />
+
+        {/* Spaceship Flight Roadmap */}
+        <SpaceshipRoadmapSection />
 
         {/* Pillar 01: Tech Lab */}
         <div id="tech-lab">

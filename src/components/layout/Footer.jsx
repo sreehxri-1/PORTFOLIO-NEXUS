@@ -11,8 +11,8 @@ export default function Footer() {
   const modeLabel =
     dataMode === 'supabase'
       ? 'Supabase Connected'
-      : dataMode === 'demo'
-        ? 'Local Dev Storage'
+      : dataMode === 'local'
+        ? 'Local Portfolio Data'
         : dataMode === 'unconfigured'
           ? 'Backend Unconfigured'
           : 'Database Offline';
@@ -31,7 +31,7 @@ export default function Footer() {
       >
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
           <strong style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>
-            {profile.park_title || 'SREEHARI LAND // NEXUS'}
+            {profile.park_title || 'SREEHARI J P // NEXUS'}
           </strong>
           <span>
             © {new Date().getFullYear()} {profile.full_name}. Engineered with React, Three.js &amp;
