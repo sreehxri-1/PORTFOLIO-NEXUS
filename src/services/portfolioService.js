@@ -211,19 +211,30 @@ export async function upsertCollectionItem(table, item) {
       payload.proficiency = 85;
     }
   }
-
-  const isNewLocal =
-    !payload.id ||
-    String(payload.id).startsWith(`${table}-`) ||
-    /^(edu|sk|proj|exp|cw|cert)-/.test(String(payload.id));
-  if (isNewLocal) {
-    delete payload.id;
-    const { data, error } = await supabase.from(table).insert(payload).select().single();
-    if (error) throw error;
-    return data;
+  if (table === 'certificates' && !payload.verification_status) {
+    payload.verification_status = 'Verified';
   }
 
-  const { data, error } = await supabase.from(table).upsert(payload).select().single();
+  const persistRow = async (body) => {
+    const isNewLocal =
+      !body.id ||
+      String(body.id).startsWith(`${table}-`) ||
+      /^(edu|sk|proj|exp|cw|cert)-/.test(String(body.id));
+    if (isNewLocal) {
+      const insertBody = { ...body };
+      delete insertBody.id;
+      return supabase.from(table).insert(insertBody).select().single();
+    }
+    return supabase.from(table).upsert(body).select().single();
+  };
+
+  let { data, error } = await persistRow(payload);
+  // Gracefully support baseline schema.sql if verification_status column hasn't been migrated yet
+  if (error && table === 'certificates' && /verification_status/i.test(error.message || '')) {
+    const fallbackPayload = { ...payload };
+    delete fallbackPayload.verification_status;
+    ({ data, error } = await persistRow(fallbackPayload));
+  }
   if (error) throw error;
   return data;
 }

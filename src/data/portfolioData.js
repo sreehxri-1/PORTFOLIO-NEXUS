@@ -366,6 +366,7 @@ export const LOCAL_PORTFOLIO_DATA = {
       issuer: 'Cocoon Conference',
       issue_date: '2026',
       category: 'Conferences',
+      verification_status: 'Verified',
       credential_id: '',
       credential_url: '',
       badge_url: '',

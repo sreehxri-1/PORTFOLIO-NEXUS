@@ -132,6 +132,17 @@ const SCHEMA_CONFIG = {
         ],
       },
       { key: 'credential_id', label: 'Credential / Reference ID' },
+      {
+        key: 'verification_status',
+        label: 'Visibility Status',
+        type: 'select',
+        defaultValue: 'Verified',
+        options: [
+          { value: 'Verified', label: 'Verified (Publicly Visible)' },
+          { value: 'Pending', label: 'Pending (Admin Only)' },
+          { value: 'Rejected', label: 'Rejected (Admin Only)' },
+        ],
+      },
       { key: 'credential_url', label: 'Verification URL', full: true },
       { key: 'badge_url', label: 'Badge Image URL', full: true },
       { key: 'description', label: 'Description', type: 'textarea', full: true },
@@ -382,6 +393,14 @@ export default function AdminDashboard() {
             fields={SCHEMA_CONFIG[activeTab].fields}
             onSave={saveRecord}
             onDelete={removeRecord}
+            renderSubtitle={
+              activeTab === 'certificates'
+                ? (item) =>
+                    [item.category, item.issuer, item.verification_status || 'Verified']
+                      .filter(Boolean)
+                      .join(' • ')
+                : undefined
+            }
           />
         )}
 
