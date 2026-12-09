@@ -42,6 +42,8 @@ export default function CollectionManager({
   onSave,
   onDelete,
   renderSubtitle,
+  headerBanner,
+  renderRowAction,
 }) {
   const [editingItem, setEditingItem] = useState(null);
   const [formState, setFormState] = useState({});
@@ -117,6 +119,8 @@ export default function CollectionManager({
           <Plus size={16} /> Add New
         </button>
       </div>
+
+      {headerBanner}
 
       {feedback && (
         <div className="tag-pill" style={{ color: 'var(--accent-cyan)', width: 'fit-content' }}>
@@ -223,7 +227,8 @@ export default function CollectionManager({
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {renderRowAction && renderRowAction(item)}
               <button
                 type="button"
                 className="btn btn-secondary"

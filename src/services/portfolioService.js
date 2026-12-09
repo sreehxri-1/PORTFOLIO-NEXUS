@@ -239,6 +239,30 @@ export async function upsertCollectionItem(table, item) {
   return data;
 }
 
+export async function publishAllPendingCertificates() {
+  if (!isSupabaseConfigured || !supabase) {
+    assertLocalDevAllowed();
+    const store = getLocalPortfolioStore();
+    store.certificates = (store.certificates || []).map((c) => ({
+      ...c,
+      verification_status: c.verification_status === 'Rejected' ? 'Rejected' : 'Verified',
+    }));
+    saveLocalPortfolioStore(store);
+    return true;
+  }
+
+  const { error } = await supabase
+    .from('certificates')
+    .update({
+      verification_status: 'Verified',
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq('verification_status', 'Pending');
+
+  if (error) throw error;
+  return true;
+}
+
 export async function deleteCollectionItem(table, id) {
   if (!isSupabaseConfigured || !supabase) {
     assertLocalDevAllowed();

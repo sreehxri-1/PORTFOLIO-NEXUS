@@ -192,6 +192,7 @@ export default function AdminDashboard() {
     updateProfile,
     saveRecord,
     removeRecord,
+    publishPendingCertificates,
     uploadAsset,
     removeAsset,
     setMessageStatus,
@@ -203,6 +204,20 @@ export default function AdminDashboard() {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
+  const [publishingCerts, setPublishingCerts] = useState(false);
+
+  const pendingCertCount = (data.certificates || []).filter(
+    (c) => (c.verification_status || 'Pending') === 'Pending'
+  ).length;
+
+  const handlePublishAllCerts = async () => {
+    setPublishingCerts(true);
+    try {
+      await publishPendingCertificates();
+    } finally {
+      setPublishingCerts(false);
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -393,10 +408,57 @@ export default function AdminDashboard() {
             fields={SCHEMA_CONFIG[activeTab].fields}
             onSave={saveRecord}
             onDelete={removeRecord}
+            headerBanner={
+              activeTab === 'certificates' && pendingCertCount > 0 ? (
+                <div
+                  className="glass-card"
+                  style={{
+                    padding: '1rem 1.25rem',
+                    borderColor: 'rgba(56, 189, 248, 0.45)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
+                  }}
+                >
+                  <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                    <strong style={{ color: 'var(--accent-cyan-bright)' }}>
+                      {pendingCertCount} pending {pendingCertCount === 1 ? 'entry' : 'entries'}
+                    </strong>{' '}
+                    currently hidden from public visitors. Publish them to make them visible to everyone.
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ padding: '0.48rem 1rem', fontSize: '0.82rem' }}
+                    disabled={publishingCerts}
+                    onClick={handlePublishAllCerts}
+                  >
+                    {publishingCerts ? 'Publishing...' : 'Publish All Pending to Public'}
+                  </button>
+                </div>
+              ) : null
+            }
+            renderRowAction={
+              activeTab === 'certificates'
+                ? (item) =>
+                    (item.verification_status || 'Pending') !== 'Verified' ? (
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        style={{ padding: '0.45rem 0.8rem', fontSize: '0.82rem' }}
+                        onClick={() => saveRecord('certificates', { ...item, verification_status: 'Verified' })}
+                      >
+                        Make Public
+                      </button>
+                    ) : null
+                : undefined
+            }
             renderSubtitle={
               activeTab === 'certificates'
                 ? (item) =>
-                    [item.category, item.issuer, item.verification_status || 'Verified']
+                    [item.category, item.issuer, item.verification_status || 'Pending']
                       .filter(Boolean)
                       .join(' • ')
                 : undefined

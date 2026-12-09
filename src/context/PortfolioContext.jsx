@@ -6,6 +6,7 @@ import {
   saveProfile,
   upsertCollectionItem,
   deleteCollectionItem,
+  publishAllPendingCertificates,
   uploadStorageAsset,
   deleteStorageAsset,
   submitContactMessage,
@@ -177,6 +178,11 @@ export function PortfolioProvider({ children }) {
     [refreshData]
   );
 
+  const publishPendingCertificates = useCallback(async () => {
+    await publishAllPendingCertificates();
+    await refreshData(true);
+  }, [refreshData]);
+
   const uploadAsset = useCallback(
     async (file, options) => {
       const asset = await uploadStorageAsset(file, options);
@@ -247,6 +253,7 @@ export function PortfolioProvider({ children }) {
         updateProfile,
         saveRecord,
         removeRecord,
+        publishPendingCertificates,
         uploadAsset,
         removeAsset,
         sendContact,
